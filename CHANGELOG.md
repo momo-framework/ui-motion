@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-02
+
+### Changed
+
+- ScrollTrigger, SplitText and Lenis load on demand with `import()`: the first time `v-reveal` or `v-parallax` mounts, or smooth scroll starts. An app that only plays enter and leave, like a dialog or a toast, ships GSAP core and CustomEase alone, about 27 KB gzip less than before.
+- `startSmoothScroll()` returns a promise of the Lenis instance. Callers that ask together share one start, and `stopSmoothScroll()` while Lenis is loading cancels it.
+- `useMotion()` gives `scroll()`, a promise of `{ ScrollTrigger, SplitText }`, in place of the `ScrollTrigger` and `SplitText` getters.
+
+### Fixed
+
+- Two directives on one element, such as `v-reveal` with `v-magnetic`, each clean up after themselves; the second no longer replaced the cleanup of the first.
+- `v-reveal` hides its element at once even when an ancestor timeline is paused, so nothing shows before the reveal plays.
+
+## [0.1.1] - 2026-11-18
+
+### Fixed
+
+- A tween killed by another one settles its promise: `motionEnter` and `motionLeave` resolve on interrupt too, so a dialog closed in the middle of its opening, a ripple pressed twice or a toast dismissed while it enters no longer leaves a promise that never ends.
+- `stopSmoothScroll()` gives GSAP its lag smoothing back instead of leaving it off for the rest of the page.
+
+### Changed
+
+- `speed` must be a positive finite number; `0`, a negative number or `NaN` throws a `RangeError` at install instead of dividing every duration by zero.
+
+## [0.1.0] - 2026-11-06
+
+### Added
+
+- 43 presets on GSAP: fades, slides, scales, zooms, blur, flips, swing, tilt, skew, drop, bounce, elastic, rise, unfold, expand, clip reveals and curtain. `start` and `end` presets follow the direction of the page. Durations and eases come from the `--m-motion-*` tokens of the Momo UI preset.
+- `defineMotionPreset()` for own presets, `motionEnter()` and `motionLeave()` for any element or list.
+- `Motion` and `MotionGroup` (stagger of the items that enter together), `motionTransition()` and `pageTransition()` for `<Transition>` and `<RouterView>`.
+- `v-reveal` on ScrollTrigger with words, lines or letters from SplitText and staggered children, `v-parallax`, `v-magnetic`. ScrollTrigger and SplitText are registered only when a directive needs them.
+- Smooth scroll on Lenis tied to the GSAP ticker and ScrollTrigger, paused while the page is locked, off inside overlays; `useSmoothScroll().scrollTo()` falls back to native scrolling.
+- `useGsap()` reverts what a component animated when it unmounts, `useMotion()` gives the engine and presets.
+- Reduced motion of the system turns presets into a short fade, or into nothing with `reducedMotion: 'none'`.
+- Plugin `MomoMotion` with `smooth`, `speed`, `reducedMotion`, `presets`, `components` and `directives`.

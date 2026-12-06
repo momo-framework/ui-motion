@@ -1,0 +1,117 @@
+<div align="center">
+  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <h1>
+    @anidzen/momo-motion
+  </h1>
+</div>
+
+<div align="center">
+
+  <img src="https://img.shields.io/badge/GSAP-3.15-0AE448?style=flat-square" alt="GSAP 3.15"/>
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
+
+</div>
+
+<div align="center">
+  <b>Momo-ի անիմացիաները GSAP-ով։</b><br/>
+  Պրեսեթներ, էջերի և ցուցակների անցումներ, հայտնվում սքրոլի ժամանակ և սահուն սքրոլ Vue-ի համար։
+</div>
+
+<div align="center">
+  <a href="README.md">🇬🇧 English</a> · <a href="README.ru.md">🇷🇺 Русский</a> · 🇦🇲 Հայերեն
+</div>
+
+---
+
+## Հնարավորություններ
+
+- 43 պրեսեթ՝ `none`, `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `fade-start`, `fade-end`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `slide-start`, `slide-end`, `scale`, `scale-up`, `scale-down`, `zoom-in`, `zoom-out`, `pop`, `blur`, `blur-up`, `blur-scale`, `flip-x`, `flip-y`, `rotate`, `swing`, `tilt`, `skew`, `drop`, `bounce`, `elastic`, `rise`, `unfold`, `expand`, `clip-up`, `clip-down`, `clip-left`, `clip-right`, `clip-start`, `clip-end`, `clip-circle`, `curtain`։ Անունը ցույց է տալիս, թե ուր է շարժվում տարրը, `start`-ը և `end`-ը հետևում են էջի ուղղությանը։
+- Տևողություններն ու կորերը վերցվում են Momo UI պրեսեթի `--m-motion-*` տոկեններից, ուստի Material-ը և Fluent-ը շարժվում են տարբեր կերպ։ Առանց տոկենների պրեսեթներն օգտագործում են իրենց արժեքները։
+- `Motion` և `MotionGroup` (միասին մտնող տարրերը հայտնվում են հերթով), `motionTransition()` և `pageTransition()` `<Transition>`-ի և `<RouterView>`-ի համար։
+- `v-reveal` ScrollTrigger-ով՝ SplitText-ի բառերով, տողերով կամ տառերով, `v-parallax`, `v-magnetic`։ ScrollTrigger-ը և SplitText-ը բեռնվում են միայն երբ դիրեկտիվը դրանք օգտագործում է։
+- Սահուն սքրոլ Lenis-ով՝ կապված GSAP-ի թիքերին, կանգնում է, երբ էջը կողպված է, և անջատված է դիալոգների, մենյուների և պոպովերների ներսում։ Lenis-ը բեռնվում է միայն սահուն ոլորումը միացնելիս. `startSmoothScroll()`-ը վերադարձնում է նրանով promise, իսկ `useMotion().scroll()`-ը տալիս է ScrollTrigger-ը և SplitText-ը։
+- Համակարգի «նվազեցնել շարժումը» կարգավորումը ցանկացած պրեսեթ դարձնում է կարճ մարում կամ ոչինչ՝ `reducedMotion: 'none'`-ով։
+- Փաթեթը ոչինչ չգիտի UI կիտի մասին։ `@anidzen/momo-ui`-ն կախված է դրանից և այս պրեսեթներով անիմացիա է տալիս իր օվերլեյներին։
+
+## Տեղադրում
+
+```bash
+pnpm add @anidzen/momo-motion
+```
+
+## Օգտագործում
+
+```ts
+import { MomoMotion } from '@anidzen/momo-motion'
+
+app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
+```
+
+Կոմպոնենտում՝
+
+```vue
+<script setup lang="ts">
+import { pageTransition, useSmoothScroll } from '@anidzen/momo-motion'
+
+const { scrollTo } = useSmoothScroll()
+</script>
+
+<template>
+  <RouterView v-slot="{ Component }">
+    <Transition v-bind="pageTransition('fade-up')">
+      <component :is="Component" />
+    </Transition>
+  </RouterView>
+
+  <h1 v-reveal="{ split: 'words' }">Moving words</h1>
+  <ul v-reveal="{ children: true, preset: 'fade-start' }"><li>One</li><li>Two</li></ul>
+  <img v-parallax="0.3" src="/hero.jpg" alt="">
+  <button v-magnetic @click="scrollTo('#pricing')">Pricing</button>
+
+  <Motion preset="blur-up" mode="out-in">
+    <component :is="step" />
+  </Motion>
+  <MotionGroup tag="ul" preset="fade-up" :stagger="0.05">
+    <li v-for="item in items" :key="item.id">{{ item.name }}</li>
+  </MotionGroup>
+</template>
+```
+
+Սեփական պրեսեթ՝
+
+```ts
+defineMotionPreset('spin-in', {
+  from: ({ rtl }) => ({ opacity: 0, rotation: rtl ? 90 : -90 }),
+  pace: 'slow',
+  ease: 'back.out(2)',
+})
+```
+
+`useGsap(setup, scope)`-ը GSAP-ը աշխատեցնում է կոմպոնենտի կոնտեքստում և հետ է բերում ապամոնտաժման ժամանակ։ Nuxt-ում պլագինը, էջերի անցումները և ավտոիմպորտները տալիս է `@anidzen/momo-nuxt`-ը `momoUI.motion`-ով։
+
+## Մշակում
+
+```bash
+pnpm install
+pnpm run lint
+pnpm run typecheck
+pnpm run test
+pnpm run build
+```
+
+`pnpm run test`-ը աշխատեցնում է թեստերը happy-dom-ում և ձախողվում է 100%-ից ցածր ծածկույթի դեպքում։
+
+## Կարգավիճակ
+
+0.2, աջակցվում է։ Հանրային API՝ `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`։
+
+## Լիցենզիա
+
+[AGPL-3.0-or-later](LICENSE)։ GSAP-ը և Lenis-ը ունեն իրենց լիցենզիաները։
+
+---
+
+<div align="center">
+  <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
+  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+</div>

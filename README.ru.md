@@ -1,0 +1,117 @@
+<div align="center">
+  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <h1>
+    @anidzen/momo-motion
+  </h1>
+</div>
+
+<div align="center">
+
+  <img src="https://img.shields.io/badge/GSAP-3.15-0AE448?style=flat-square" alt="GSAP 3.15"/>
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
+
+</div>
+
+<div align="center">
+  <b>Анимации Momo на GSAP.</b><br/>
+  Пресеты, переходы страниц и списков, появление при скролле и плавный скролл для Vue.
+</div>
+
+<div align="center">
+  <a href="README.md">🇬🇧 English</a> · 🇷🇺 Русский · <a href="README.hy.md">🇦🇲 Հայերեն</a>
+</div>
+
+---
+
+## Возможности
+
+- 43 пресета: `none`, `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `fade-start`, `fade-end`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `slide-start`, `slide-end`, `scale`, `scale-up`, `scale-down`, `zoom-in`, `zoom-out`, `pop`, `blur`, `blur-up`, `blur-scale`, `flip-x`, `flip-y`, `rotate`, `swing`, `tilt`, `skew`, `drop`, `bounce`, `elastic`, `rise`, `unfold`, `expand`, `clip-up`, `clip-down`, `clip-left`, `clip-right`, `clip-start`, `clip-end`, `clip-circle`, `curtain`. Имя говорит, куда движется элемент, `start` и `end` следуют направлению страницы.
+- Длительности и кривые берутся из токенов `--m-motion-*` пресета Momo UI, поэтому Material и Fluent двигаются по-разному. Без токенов пресеты берут свои значения.
+- `Motion` и `MotionGroup` (элементы, вошедшие вместе, появляются по очереди), `motionTransition()` и `pageTransition()` для `<Transition>` и `<RouterView>`.
+- `v-reveal` на ScrollTrigger со словами, строками или буквами из SplitText, `v-parallax`, `v-magnetic`. ScrollTrigger и SplitText загружаются, только когда их использует директива.
+- Плавный скролл на Lenis, привязанный к тикеру GSAP, встаёт на паузу, пока страница заблокирована, и выключен внутри диалогов, меню и поповеров. Lenis загружается, только когда включается плавная прокрутка: `startSmoothScroll()` возвращает промис с ним, а `useMotion().scroll()` даёт ScrollTrigger и SplitText.
+- Системное «уменьшить движение» превращает любой пресет в короткое затухание или в ничто с `reducedMotion: 'none'`.
+- Пакет ничего не знает о UI-ките. `@anidzen/momo-ui` зависит от него и анимирует свои оверлеи этими пресетами.
+
+## Установка
+
+```bash
+pnpm add @anidzen/momo-motion
+```
+
+## Использование
+
+```ts
+import { MomoMotion } from '@anidzen/momo-motion'
+
+app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
+```
+
+В компоненте:
+
+```vue
+<script setup lang="ts">
+import { pageTransition, useSmoothScroll } from '@anidzen/momo-motion'
+
+const { scrollTo } = useSmoothScroll()
+</script>
+
+<template>
+  <RouterView v-slot="{ Component }">
+    <Transition v-bind="pageTransition('fade-up')">
+      <component :is="Component" />
+    </Transition>
+  </RouterView>
+
+  <h1 v-reveal="{ split: 'words' }">Moving words</h1>
+  <ul v-reveal="{ children: true, preset: 'fade-start' }"><li>One</li><li>Two</li></ul>
+  <img v-parallax="0.3" src="/hero.jpg" alt="">
+  <button v-magnetic @click="scrollTo('#pricing')">Pricing</button>
+
+  <Motion preset="blur-up" mode="out-in">
+    <component :is="step" />
+  </Motion>
+  <MotionGroup tag="ul" preset="fade-up" :stagger="0.05">
+    <li v-for="item in items" :key="item.id">{{ item.name }}</li>
+  </MotionGroup>
+</template>
+```
+
+Свой пресет:
+
+```ts
+defineMotionPreset('spin-in', {
+  from: ({ rtl }) => ({ opacity: 0, rotation: rtl ? 90 : -90 }),
+  pace: 'slow',
+  ease: 'back.out(2)',
+})
+```
+
+`useGsap(setup, scope)` запускает GSAP в контексте компонента и откатывает его при размонтировании. В Nuxt плагин, переходы страниц и автоимпорты даёт `@anidzen/momo-nuxt` через `momoUI.motion`.
+
+## Разработка
+
+```bash
+pnpm install
+pnpm run lint
+pnpm run typecheck
+pnpm run test
+pnpm run build
+```
+
+`pnpm run test` запускает тесты в happy-dom и падает при покрытии ниже 100%.
+
+## Статус
+
+0.2, поддерживается. Публичный API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+
+## Лицензия
+
+[AGPL-3.0-or-later](LICENSE). У GSAP и Lenis свои лицензии.
+
+---
+
+<div align="center">
+  <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
+  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+</div>

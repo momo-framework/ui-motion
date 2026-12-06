@@ -1,0 +1,8 @@
+autoInstallPeers: false
+
+minimumReleaseAgeExclude:
+  - '@anidzen/*'
+
+allowBuilds:
+  esbuild: true
+  '@parcel/watcher': true
