@@ -1,12 +1,15 @@
 <div align="center">
-  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
-    @anidzen/momo-motion
+    @momo-framework/motion
   </h1>
 </div>
 
 <div align="center">
 
+  <a href="https://github.com/momo-framework/ui-motion/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-motion/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
   <img src="https://img.shields.io/badge/GSAP-3.15-0AE448?style=flat-square" alt="GSAP 3.15"/>
   <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
@@ -31,18 +34,18 @@
 - `v-reveal` on ScrollTrigger with words, lines or letters from SplitText, `v-parallax`, `v-magnetic`. ScrollTrigger and SplitText load only when a directive uses them.
 - Smooth scroll on Lenis tied to the GSAP ticker, paused while the page is locked, off inside dialogs, menus and popovers. Lenis loads only when smooth scroll starts: `startSmoothScroll()` resolves with it, and `useMotion().scroll()` gives ScrollTrigger and SplitText.
 - Reduced motion of the system turns every preset into a short fade, or into nothing with `reducedMotion: 'none'`.
-- The package knows nothing about a UI kit. `@anidzen/momo-ui` depends on it and animates its overlays with these presets.
+- The package knows nothing about a UI kit. `@momo-framework/ui` depends on it and animates its overlays with these presets.
 
 ## Installation
 
 ```bash
-pnpm add @anidzen/momo-motion
+pnpm add @momo-framework/motion
 ```
 
 ## Usage
 
 ```ts
-import { MomoMotion } from '@anidzen/momo-motion'
+import { MomoMotion } from '@momo-framework/motion'
 
 app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
 ```
@@ -51,7 +54,7 @@ In a component:
 
 ```vue
 <script setup lang="ts">
-import { pageTransition, useSmoothScroll } from '@anidzen/momo-motion'
+import { pageTransition, useSmoothScroll } from '@momo-framework/motion'
 
 const { scrollTo } = useSmoothScroll()
 </script>
@@ -87,7 +90,7 @@ defineMotionPreset('spin-in', {
 })
 ```
 
-`useGsap(setup, scope)` runs GSAP inside a context of the component and reverts it on unmount. In Nuxt the plugin, page transitions and auto-imports come from `@anidzen/momo-nuxt` with `momoUI.motion`.
+`useGsap(setup, scope)` runs GSAP inside a context of the component and reverts it on unmount. In Nuxt the plugin, page transitions and auto-imports come from `@momo-framework/nuxt` with `momoUI.motion`.
 
 ## Development
 
@@ -113,5 +116,5 @@ pnpm run build
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>

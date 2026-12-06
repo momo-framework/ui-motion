@@ -1,12 +1,15 @@
 <div align="center">
-  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
-    @anidzen/momo-motion
+    @momo-framework/motion
   </h1>
 </div>
 
 <div align="center">
 
+  <a href="https://github.com/momo-framework/ui-motion/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-motion/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
   <img src="https://img.shields.io/badge/GSAP-3.15-0AE448?style=flat-square" alt="GSAP 3.15"/>
   <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
@@ -31,18 +34,18 @@
 - `v-reveal` на ScrollTrigger со словами, строками или буквами из SplitText, `v-parallax`, `v-magnetic`. ScrollTrigger и SplitText загружаются, только когда их использует директива.
 - Плавный скролл на Lenis, привязанный к тикеру GSAP, встаёт на паузу, пока страница заблокирована, и выключен внутри диалогов, меню и поповеров. Lenis загружается, только когда включается плавная прокрутка: `startSmoothScroll()` возвращает промис с ним, а `useMotion().scroll()` даёт ScrollTrigger и SplitText.
 - Системное «уменьшить движение» превращает любой пресет в короткое затухание или в ничто с `reducedMotion: 'none'`.
-- Пакет ничего не знает о UI-ките. `@anidzen/momo-ui` зависит от него и анимирует свои оверлеи этими пресетами.
+- Пакет ничего не знает о UI-ките. `@momo-framework/ui` зависит от него и анимирует свои оверлеи этими пресетами.
 
 ## Установка
 
 ```bash
-pnpm add @anidzen/momo-motion
+pnpm add @momo-framework/motion
 ```
 
 ## Использование
 
 ```ts
-import { MomoMotion } from '@anidzen/momo-motion'
+import { MomoMotion } from '@momo-framework/motion'
 
 app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
 ```
@@ -51,7 +54,7 @@ app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
 
 ```vue
 <script setup lang="ts">
-import { pageTransition, useSmoothScroll } from '@anidzen/momo-motion'
+import { pageTransition, useSmoothScroll } from '@momo-framework/motion'
 
 const { scrollTo } = useSmoothScroll()
 </script>
@@ -87,7 +90,7 @@ defineMotionPreset('spin-in', {
 })
 ```
 
-`useGsap(setup, scope)` запускает GSAP в контексте компонента и откатывает его при размонтировании. В Nuxt плагин, переходы страниц и автоимпорты даёт `@anidzen/momo-nuxt` через `momoUI.motion`.
+`useGsap(setup, scope)` запускает GSAP в контексте компонента и откатывает его при размонтировании. В Nuxt плагин, переходы страниц и автоимпорты даёт `@momo-framework/nuxt` через `momoUI.motion`.
 
 ## Разработка
 
@@ -113,5 +116,5 @@ pnpm run build
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>

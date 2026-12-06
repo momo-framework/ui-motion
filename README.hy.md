@@ -1,12 +1,15 @@
 <div align="center">
-  <img src="https://gitlab.com/anidzen/design-assets/-/raw/main/anidzen/TRANSPARENT_WHITE_RING.png" height="144px" alt="Anidzen Labs">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
-    @anidzen/momo-motion
+    @momo-framework/motion
   </h1>
 </div>
 
 <div align="center">
 
+  <a href="https://github.com/momo-framework/ui-motion/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-motion/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
   <img src="https://img.shields.io/badge/GSAP-3.15-0AE448?style=flat-square" alt="GSAP 3.15"/>
   <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
 
@@ -31,18 +34,18 @@
 - `v-reveal` ScrollTrigger-ով՝ SplitText-ի բառերով, տողերով կամ տառերով, `v-parallax`, `v-magnetic`։ ScrollTrigger-ը և SplitText-ը բեռնվում են միայն երբ դիրեկտիվը դրանք օգտագործում է։
 - Սահուն սքրոլ Lenis-ով՝ կապված GSAP-ի թիքերին, կանգնում է, երբ էջը կողպված է, և անջատված է դիալոգների, մենյուների և պոպովերների ներսում։ Lenis-ը բեռնվում է միայն սահուն ոլորումը միացնելիս. `startSmoothScroll()`-ը վերադարձնում է նրանով promise, իսկ `useMotion().scroll()`-ը տալիս է ScrollTrigger-ը և SplitText-ը։
 - Համակարգի «նվազեցնել շարժումը» կարգավորումը ցանկացած պրեսեթ դարձնում է կարճ մարում կամ ոչինչ՝ `reducedMotion: 'none'`-ով։
-- Փաթեթը ոչինչ չգիտի UI կիտի մասին։ `@anidzen/momo-ui`-ն կախված է դրանից և այս պրեսեթներով անիմացիա է տալիս իր օվերլեյներին։
+- Փաթեթը ոչինչ չգիտի UI կիտի մասին։ `@momo-framework/ui`-ն կախված է դրանից և այս պրեսեթներով անիմացիա է տալիս իր օվերլեյներին։
 
 ## Տեղադրում
 
 ```bash
-pnpm add @anidzen/momo-motion
+pnpm add @momo-framework/motion
 ```
 
 ## Օգտագործում
 
 ```ts
-import { MomoMotion } from '@anidzen/momo-motion'
+import { MomoMotion } from '@momo-framework/motion'
 
 app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
 ```
@@ -51,7 +54,7 @@ app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
 
 ```vue
 <script setup lang="ts">
-import { pageTransition, useSmoothScroll } from '@anidzen/momo-motion'
+import { pageTransition, useSmoothScroll } from '@momo-framework/motion'
 
 const { scrollTo } = useSmoothScroll()
 </script>
@@ -87,7 +90,7 @@ defineMotionPreset('spin-in', {
 })
 ```
 
-`useGsap(setup, scope)`-ը GSAP-ը աշխատեցնում է կոմպոնենտի կոնտեքստում և հետ է բերում ապամոնտաժման ժամանակ։ Nuxt-ում պլագինը, էջերի անցումները և ավտոիմպորտները տալիս է `@anidzen/momo-nuxt`-ը `momoUI.motion`-ով։
+`useGsap(setup, scope)`-ը GSAP-ը աշխատեցնում է կոմպոնենտի կոնտեքստում և հետ է բերում ապամոնտաժման ժամանակ։ Nuxt-ում պլագինը, էջերի անցումները և ավտոիմպորտները տալիս է `@momo-framework/nuxt`-ը `momoUI.motion`-ով։
 
 ## Մշակում
 
@@ -113,5 +116,5 @@ pnpm run build
 
 <div align="center">
   <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
-  <sub>Built by <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
 </div>

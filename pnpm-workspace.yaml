@@ -1,7 +1,7 @@
 autoInstallPeers: false
 
 minimumReleaseAgeExclude:
-  - '@anidzen/*'
+  - '@momo-framework/*'
 
 allowBuilds:
   esbuild: true
