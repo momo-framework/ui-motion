@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
+### Added
+
+- The skill `momo-motion` for AI agents in `dist/skills/momo-motion`, installed by `momo-ui-skills` of the kit. The pages of the functions are in `skills/momo-motion/functions`, the build adds the signatures from the code.
+
+### Changed
+
+- Storybook opens on neutral greys and a black primary colour, shows the drawn logo of Momo, and the Language switch translates Storybook itself into Russian.
+- Works with `@momo-framework/ui` 0.19.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added

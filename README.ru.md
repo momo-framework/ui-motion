@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/motion
   </h1>
@@ -93,6 +93,16 @@ defineMotionPreset('spin-in', {
 
 `useGsap(setup, scope)` запускает GSAP в контексте компонента и откатывает его при размонтировании. В Nuxt плагин, переходы страниц и автоимпорты даёт `@momo-framework/nuxt` через `momoUI.motion`.
 
+## Скилл для ИИ-агентов
+
+Пакет поставляет скилл `momo-motion` в `dist/skills/momo-motion`. Установщик кита копирует его в `.claude/skills` вместе со скиллом кита:
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+Страницы функций лежат в `skills/momo-motion/functions`, сборка добавляет сигнатуры из кода. Правила в [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
+
 ## Разработка
 
 ```bash
@@ -109,7 +119,7 @@ pnpm run storybook
 
 ## Статус
 
-0.3, поддерживается. Публичный API: `MomoMotion` и `installMotion` с их опциями, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+0.4, поддерживается. Публичный API: `MomoMotion` и `installMotion` с их опциями, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
 
 ## Storybook
 

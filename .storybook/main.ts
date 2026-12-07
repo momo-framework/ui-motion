@@ -15,9 +15,10 @@ const config: StorybookConfig = {
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
   framework: { name: '@storybook/vue3-vite', options: { docgen: 'vue-component-meta' } },
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },
+  features: { sidebarOnboardingChecklist: false, menuOnboardingChecklist: false },
   docs: { defaultName: 'Docs' },
   staticDirs: ['./public', ...mapAssets],
-  managerHead: head => `${head}<link rel="icon" type="image/svg+xml" href="./favicon.svg"><style>${fonts}</style>`,
+  managerHead: head => `${head}<link rel="icon" type="image/png" href="./favicon.png"><style>${fonts}</style>`,
   viteFinal: (vite) => {
     vite.build = { ...vite.build, lib: false }
     return vite

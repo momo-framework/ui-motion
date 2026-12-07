@@ -8,7 +8,8 @@ import '@fontsource/roboto/700.css'
 import { MomoMotion } from '../src/index.ts'
 import '../stories/stories.css'
 import './docs.css'
-import { storedScheme } from './brand.ts'
+import { NEUTRAL, storedScheme } from './brand.ts'
+import { storedLanguage } from './language.ts'
 import { MomoDocsContainer, MomoDocsPage } from './docs.ts'
 
 setup((app) => {
@@ -22,7 +23,7 @@ function applyTokens(name: string) {
     style.id = 'momo-tokens'
     document.head.append(style)
   }
-  style.textContent = toCss(createTheme(presets[name as PresetName] ?? presets.material, {}))
+  style.textContent = toCss(createTheme(presets[name as PresetName] ?? presets.material, NEUTRAL))
 }
 
 const item = (value: string, title = value) => ({ value, title })
@@ -32,14 +33,16 @@ const preview: Preview = {
     preset: { description: 'Preset: durations and eases of the design language', toolbar: { title: 'Preset', icon: 'paintbrush', items: Object.keys(presets).map(n => item(n)), dynamicTitle: true } },
     scheme: { description: 'Colour scheme', toolbar: { title: 'Scheme', icon: 'mirror', items: [item('light'), item('dark')], dynamicTitle: true } },
     dir: { description: 'Direction of the text', toolbar: { title: 'Direction', icon: 'transfer', items: [item('ltr', 'LTR'), item('rtl', 'RTL')], dynamicTitle: true } },
+    locale: { description: 'Language of Storybook', toolbar: { title: 'Language', icon: 'globe', items: [item('en', 'English'), item('ru', 'Русский')], dynamicTitle: true } },
   },
-  initialGlobals: { preset: 'material', scheme: storedScheme(), dir: 'ltr' },
+  initialGlobals: { preset: 'material', scheme: storedScheme(), dir: 'ltr', locale: storedLanguage() },
   decorators: [
     (story, context) => {
       const g = context.globals
       applyTokens(g.preset as string)
       document.documentElement.dataset.theme = g.scheme
       document.documentElement.dir = g.dir
+      document.documentElement.lang = g.locale
       const docs = context.viewMode === 'docs'
       return { components: { story }, template: `<div class="sb-momo${docs ? ' sb-momo--docs' : ''}" dir="${g.dir}"><story /></div>` }
     },

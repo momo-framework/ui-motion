@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/motion
   </h1>
@@ -93,6 +93,16 @@ defineMotionPreset('spin-in', {
 
 `useGsap(setup, scope)`-ը GSAP-ը աշխատեցնում է կոմպոնենտի կոնտեքստում և հետ է բերում ապամոնտաժման ժամանակ։ Nuxt-ում պլագինը, էջերի անցումները և ավտոիմպորտները տալիս է `@momo-framework/nuxt`-ը `momoUI.motion`-ով։
 
+## Սքիլ ԱԲ գործակալների համար
+
+Փաթեթում կա `momo-motion` սքիլը `dist/skills/momo-motion`-ում։ Կիտի տեղադրիչը այն պատճենում է `.claude/skills` կիտի սքիլի հետ միասին՝
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+Ֆունկցիաների էջերը `skills/momo-motion/functions`-ում են, build-ը կոդից ավելացնում է ստորագրությունները։ Կանոնները [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md)-ում են։
+
 ## Մշակում
 
 ```bash
@@ -109,7 +119,7 @@ pnpm run storybook
 
 ## Կարգավիճակ
 
-0.3, աջակցվում է։ Հանրային API՝ `MomoMotion` և `installMotion` իրենց ընտրանքներով, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`։
+0.4, աջակցվում է։ Հանրային API՝ `MomoMotion` և `installMotion` իրենց ընտրանքներով, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`։
 
 ## Storybook
 
