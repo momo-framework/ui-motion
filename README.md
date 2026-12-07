@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/motion
   </h1>
@@ -93,6 +93,16 @@ defineMotionPreset('spin-in', {
 
 `useGsap(setup, scope)` runs GSAP inside a context of the component and reverts it on unmount. In Nuxt the plugin, page transitions and auto-imports come from `@momo-framework/nuxt` with `momoUI.motion`.
 
+## Skill for AI agents
+
+The package ships the skill `momo-motion` in `dist/skills/momo-motion`. The installer of the kit copies it into `.claude/skills` with the skill of the kit:
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+The pages of the functions are in `skills/momo-motion/functions`, the build adds the signatures from the code. The rules are in [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
+
 ## Development
 
 ```bash
@@ -109,7 +119,7 @@ pnpm run storybook
 
 ## Status
 
-0.3, maintained. Public API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+0.4, maintained. Public API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
 
 ## Storybook
 

@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/motion",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Motion of Momo on GSAP: more than forty presets, transitions, scroll reveals and smooth scroll on Lenis, for Vue with or without Momo UI",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
@@ -31,7 +31,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && momo-ui-skills build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage --project unit --project storybook",
@@ -73,6 +73,7 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "vue": "^3.5.47",
-    "vue-component-meta": "3.4.0"
+    "vue-component-meta": "3.4.0",
+    "@momo-framework/ui": "^0.19.0"
   }
 }
