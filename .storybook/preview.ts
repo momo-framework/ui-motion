@@ -8,7 +8,7 @@ import '@fontsource/roboto/700.css'
 import { MomoMotion } from '../src/index.ts'
 import '../stories/stories.css'
 import './docs.css'
-import { NEUTRAL, storedScheme } from './brand.ts'
+import { storedScheme } from './brand.ts'
 import { storedLanguage } from './language.ts'
 import { MomoDocsContainer, MomoDocsPage } from './docs.ts'
 
@@ -23,7 +23,7 @@ function applyTokens(name: string) {
     style.id = 'momo-tokens'
     document.head.append(style)
   }
-  style.textContent = toCss(createTheme(presets[name as PresetName] ?? presets.material, NEUTRAL))
+  style.textContent = toCss(createTheme(presets[name as PresetName] ?? presets.material, {}))
 }
 
 const item = (value: string, title = value) => ({ value, title })
