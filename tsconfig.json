@@ -13,7 +13,7 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": ["node", "vite/client"]
   },
-  "include": ["src", "test", "*.config.ts"]
+  "include": ["src", "test", "stories", ".storybook", "*.config.ts"]
 }

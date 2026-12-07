@@ -33,6 +33,7 @@
 - `Motion` and `MotionGroup` (items that enter together go one after another), `motionTransition()` and `pageTransition()` for `<Transition>` and `<RouterView>`.
 - `v-reveal` on ScrollTrigger with words, lines or letters from SplitText, `v-parallax`, `v-magnetic`. ScrollTrigger and SplitText load only when a directive uses them.
 - Smooth scroll on Lenis tied to the GSAP ticker, paused while the page is locked, off inside dialogs, menus and popovers. Lenis loads only when smooth scroll starts: `startSmoothScroll()` resolves with it, and `useMotion().scroll()` gives ScrollTrigger and SplitText.
+- GSAP is not in the first load of the page: it loads when the browser is idle after `installMotion`, or on the first animation. `useMotion().gsap()` resolves with it.
 - Reduced motion of the system turns every preset into a short fade, or into nothing with `reducedMotion: 'none'`.
 - The package knows nothing about a UI kit. `@momo-framework/ui` depends on it and animates its overlays with these presets.
 
@@ -96,17 +97,23 @@ defineMotionPreset('spin-in', {
 
 ```bash
 pnpm install
+pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
 pnpm run test
 pnpm run build
+pnpm run storybook
 ```
 
-`pnpm run test` runs unit tests in happy-dom and fails below 100% coverage.
+`pnpm run test` runs unit tests in happy-dom and every story in Chromium with an accessibility check, and fails below 100% coverage.
 
 ## Status
 
-0.2, maintained. Public API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+0.3, maintained. Public API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+
+## Storybook
+
+Every component with its variants is in the [Storybook](https://momo-framework.github.io/ui-motion/). The [Storybook of the kit](https://momo-framework.github.io/ui/) shows it in the sidebar too.
 
 ## License
 

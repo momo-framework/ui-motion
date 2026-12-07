@@ -117,6 +117,7 @@ describe('v-parallax and v-magnetic', () => {
     const wrapper = host('<button v-magnetic="0.5">Go</button>')
     const element = wrapper.element as HTMLElement
     vi.spyOn(element, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 100, height: 40 } as DOMRect)
+    await settle()
     element.dispatchEvent(new PointerEvent('pointermove', { clientX: 100, clientY: 40, pointerType: 'touch' }))
     await settle()
     expect(gsap.getProperty(element, 'x')).toBe(0)

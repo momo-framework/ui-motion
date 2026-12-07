@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, ref } from 'vue'
 import { MomoMotion, motionPreset, motionSettings, startSmoothScroll, stopSmoothScroll, useGsap, useMotion, useSmoothScroll } from '../src/index.ts'
@@ -39,7 +39,7 @@ describe('MomoMotion plugin', () => {
 })
 
 describe('composables', () => {
-  it('reverts what useGsap made inside the component and runs work outside it before mount', () => {
+  it('reverts what useGsap made inside the component and runs work outside it before mount', async () => {
     let early: number | undefined
     let inside: number | undefined
     const scope = ref<HTMLElement>()
@@ -51,6 +51,7 @@ describe('composables', () => {
       },
     }), { attachTo: document.body })
     expect(early).toBe(1)
+    await flushPromises()
     const dot = wrapper.find('.dot').element as HTMLElement
     expect(dot.style.transform).toContain('translate(10px')
     wrapper.unmount()
@@ -64,17 +65,20 @@ describe('composables', () => {
     }))
     plain.find('button').element.click()
     expect(inside).toBe(2)
+    await flushPromises()
+    plain.find('button').element.click()
+    expect(inside).toBe(2)
     plain.unmount()
   })
 
   it('gives the engine, its plugins on demand and the presets in one place', async () => {
     const motion = useMotion()
     expect(motion.presets).toContain('fade')
-    expect(typeof motion.gsap.to).toBe('function')
-    const { ScrollTrigger, SplitText } = await motion.scroll()
+    expect(typeof (await motion.gsap()).to).toBe('function')
+    const { gsap, ScrollTrigger, SplitText } = await motion.scroll()
     expect(typeof ScrollTrigger.create).toBe('function')
     expect(typeof SplitText.create).toBe('function')
-    expect(await motion.scroll()).toStrictEqual({ ScrollTrigger, SplitText })
+    expect(await motion.scroll()).toStrictEqual({ gsap, ScrollTrigger, SplitText })
     expect(motion.reduced()).toBe(false)
   })
 })

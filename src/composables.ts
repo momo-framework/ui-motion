@@ -1,17 +1,24 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import type { Ref } from 'vue'
 import { enter, leave } from './animate.ts'
-import { loadScroll, reduced, registerGsap } from './engine.ts'
+import { loadGsap, loadScroll, reduced } from './engine.ts'
 import type { gsap } from './engine.ts'
 import { motionPresetNames } from './presets.ts'
 
 export function useGsap(setup?: (engine: typeof gsap) => void, scope?: Ref<Element | null | undefined>) {
   let context: gsap.Context | undefined
+  let gone = false
   onMounted(() => {
-    const engine = registerGsap()
-    context = engine.context(() => setup?.(engine), scope?.value ?? undefined)
+    void loadGsap().then((engine) => {
+      if (!gone) {
+        context = engine.context(() => setup?.(engine), scope?.value ?? undefined)
+      }
+    })
   })
-  onBeforeUnmount(() => context?.revert())
+  onBeforeUnmount(() => {
+    gone = true
+    context?.revert()
+  })
   return {
     run: <T>(work: () => T): T | undefined => {
       let result: T | undefined
@@ -28,7 +35,7 @@ export function useGsap(setup?: (engine: typeof gsap) => void, scope?: Ref<Eleme
 
 export function useMotion() {
   return {
-    gsap: registerGsap(),
+    gsap: loadGsap,
     scroll: loadScroll,
     enter,
     leave,

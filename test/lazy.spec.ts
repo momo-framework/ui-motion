@@ -1,0 +1,90 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createApp, defineComponent, h, withDirectives } from 'vue'
+
+type Motion = typeof import('../src/index.ts')
+type Engine = typeof import('../src/engine.ts')
+
+let motion: Motion
+let engine: Engine
+
+beforeEach(async () => {
+  vi.resetModules()
+  engine = await import('../src/engine.ts')
+  motion = await import('../src/index.ts')
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
+
+describe('GSAP on demand', () => {
+  it('shows the element at once while GSAP loads, then plays the next animation', async () => {
+    const element = document.createElement('div')
+    document.body.append(element)
+    expect(engine.loadedGsap()).toBeUndefined()
+    await motion.motionEnter(element, 'fade-up', { duration: 10 })
+    await motion.motionLeave(element, 'fade-up', { duration: 10 })
+    expect(element.style.opacity).toBe('')
+    await engine.loadGsap()
+    expect(engine.loadedGsap()?.getTweensOf(element)).toHaveLength(0)
+    void motion.motionEnter(element, 'fade', { duration: 10 })
+    expect(engine.loadedGsap()?.getTweensOf(element)).toHaveLength(1)
+  })
+
+  it('keeps the named ease of a token until CustomEase is there', () => {
+    document.documentElement.style.setProperty('--m-motion-enter', 'cubic-bezier(0.3, 0, 0, 1)')
+    expect(engine.easeOf('enter')).toBe('expo.out')
+  })
+
+  it('loads GSAP when the browser is idle after the plugin is installed', async () => {
+    const idle = vi.fn((work: () => void) => work())
+    vi.stubGlobal('requestIdleCallback', idle)
+    createApp({}).use(motion.MomoMotion)
+    expect(idle).toHaveBeenCalledOnce()
+    expect(await engine.loadGsap()).toBe(engine.loadedGsap())
+    vi.stubGlobal('requestIdleCallback', undefined)
+    vi.useFakeTimers()
+    const later = vi.spyOn(globalThis, 'setTimeout')
+    engine.preloadGsap()
+    expect(later).toHaveBeenCalledOnce()
+    vi.runAllTimers()
+  })
+
+  it('does not load GSAP on the server', () => {
+    vi.stubGlobal('window', undefined)
+    const idle = vi.fn()
+    vi.stubGlobal('requestIdleCallback', idle)
+    createApp({}).use(motion.MomoMotion)
+    expect(idle).not.toHaveBeenCalled()
+  })
+
+  it('hides a reveal until GSAP is there, so the content does not blink', async () => {
+    const wrapper = mount(defineComponent({ render: () => withDirectives(h('section', [h('p', 'Hi')]), [[motion.vReveal, { children: true }]]) }), { attachTo: document.body })
+    const section = wrapper.element as HTMLElement
+    expect(section.style.visibility).toBe('hidden')
+    await engine.loadScroll()
+    await flushPromises()
+    expect(section.style.visibility).toBe('')
+    expect(engine.loadedGsap()?.getTweensOf(section.firstElementChild)).not.toHaveLength(0)
+    wrapper.unmount()
+  })
+
+  it('drops the work of a component that is gone before GSAP loads', async () => {
+    const setup = vi.fn()
+    const wrapper = mount(defineComponent({
+      setup: () => {
+        motion.useGsap(setup)
+        return () => withDirectives(h('button'), [[motion.vMagnetic]])
+      },
+    }), { attachTo: document.body })
+    const button = wrapper.element as HTMLElement
+    wrapper.unmount()
+    await engine.loadGsap()
+    await flushPromises()
+    expect(setup).not.toHaveBeenCalled()
+    button.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }))
+    expect(button.style.transform).toBe('')
+  })
+})

@@ -1,8 +1,10 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { afterAll, afterEach, beforeAll } from 'vitest'
+import { loadGsap } from '../src/engine.ts'
 
-beforeAll(() => {
+beforeAll(async () => {
+  await loadGsap()
   gsap.registerPlugin(ScrollTrigger)
   gsap.globalTimeline.timeScale(40)
 })

@@ -33,6 +33,7 @@
 - `Motion` և `MotionGroup` (միասին մտնող տարրերը հայտնվում են հերթով), `motionTransition()` և `pageTransition()` `<Transition>`-ի և `<RouterView>`-ի համար։
 - `v-reveal` ScrollTrigger-ով՝ SplitText-ի բառերով, տողերով կամ տառերով, `v-parallax`, `v-magnetic`։ ScrollTrigger-ը և SplitText-ը բեռնվում են միայն երբ դիրեկտիվը դրանք օգտագործում է։
 - Սահուն սքրոլ Lenis-ով՝ կապված GSAP-ի թիքերին, կանգնում է, երբ էջը կողպված է, և անջատված է դիալոգների, մենյուների և պոպովերների ներսում։ Lenis-ը բեռնվում է միայն սահուն ոլորումը միացնելիս. `startSmoothScroll()`-ը վերադարձնում է նրանով promise, իսկ `useMotion().scroll()`-ը տալիս է ScrollTrigger-ը և SplitText-ը։
+- GSAP-ը էջի առաջին բեռնման մեջ չէ՝ այն բեռնվում է `installMotion`-ից հետո, երբ բրաուզերն ազատ է, կամ առաջին անիմացիայի ժամանակ։ `useMotion().gsap()`-ը վերադարձնում է այն promise-ով։
 - Համակարգի «նվազեցնել շարժումը» կարգավորումը ցանկացած պրեսեթ դարձնում է կարճ մարում կամ ոչինչ՝ `reducedMotion: 'none'`-ով։
 - Փաթեթը ոչինչ չգիտի UI կիտի մասին։ `@momo-framework/ui`-ն կախված է դրանից և այս պրեսեթներով անիմացիա է տալիս իր օվերլեյներին։
 
@@ -96,17 +97,23 @@ defineMotionPreset('spin-in', {
 
 ```bash
 pnpm install
+pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
 pnpm run test
 pnpm run build
+pnpm run storybook
 ```
 
-`pnpm run test`-ը աշխատեցնում է թեստերը happy-dom-ում և ձախողվում է 100%-ից ցածր ծածկույթի դեպքում։
+`pnpm run test`-ը աշխատեցնում է թեստերը happy-dom-ում և յուրաքանչյուր պատմություն Chromium-ում՝ մատչելիության ստուգմամբ, և ձախողվում է 100%-ից ցածր ծածկույթի դեպքում։
 
 ## Կարգավիճակ
 
-0.2, աջակցվում է։ Հանրային API՝ `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`։
+0.3, աջակցվում է։ Հանրային API՝ `MomoMotion` և `installMotion` իրենց ընտրանքներով, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`։
+
+## Storybook
+
+Յուրաքանչյուր կոմպոնենտ իր բոլոր տարբերակներով [Storybook](https://momo-framework.github.io/ui-motion/)-ում է։ [Կիտի Storybook](https://momo-framework.github.io/ui/)-ը նույնպես ցույց է տալիս այն կողային վահանակում։
 
 ## Լիցենզիա
 

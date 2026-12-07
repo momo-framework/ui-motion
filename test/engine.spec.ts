@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { durationOf, easeOf, reduced, registerGsap, settings } from '../src/engine.ts'
+import { durationOf, easeOf, loadedGsap, reduced, settings } from '../src/engine.ts'
 
 afterEach(() => {
   document.documentElement.removeAttribute('style')
@@ -25,7 +25,7 @@ describe('engine', () => {
     document.documentElement.style.setProperty('--m-motion-enter', 'cubic-bezier(0.2, 0, 0, 1)')
     expect(easeOf('enter')).toBe('momo-0.2,0,0,1')
     expect(easeOf('enter')).toBe('momo-0.2,0,0,1')
-    expect(registerGsap().parseEase('momo-0.2,0,0,1')(1)).toBe(1)
+    expect(loadedGsap()?.parseEase('momo-0.2,0,0,1')(1)).toBe(1)
   })
 
   it('follows the reduced motion of the system unless told to ignore it', () => {

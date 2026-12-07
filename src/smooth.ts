@@ -2,7 +2,8 @@ import type Lenis from 'lenis'
 import type { LenisOptions, ScrollToOptions } from 'lenis'
 import { shallowRef } from 'vue'
 import type { ShallowRef } from 'vue'
-import { loadScroll, reduced, registerGsap } from './engine.ts'
+import { loadScroll, reduced } from './engine.ts'
+import type { gsap as Gsap } from './engine.ts'
 
 export interface SmoothOptions extends LenisOptions {
   preventInside?: string
@@ -26,19 +27,18 @@ export function startSmoothScroll(options: SmoothOptions = {}): Promise<Lenis | 
     return starting
   }
   const { preventInside = OVERLAYS, ...rest } = options
-  const mine: Promise<Lenis | null> = Promise.all([import('lenis'), loadScroll()]).then(([{ default: Engine }, { ScrollTrigger }]) => {
+  const mine: Promise<Lenis | null> = Promise.all([import('lenis'), loadScroll()]).then(([{ default: Engine }, { gsap, ScrollTrigger }]) => {
     if (starting !== mine) {
       return null
     }
     starting = null
-    return run(new Engine({ autoRaf: false, prevent: node => node.closest(preventInside) !== null, ...rest }), ScrollTrigger.update)
+    return run(new Engine({ autoRaf: false, prevent: node => node.closest(preventInside) !== null, ...rest }), ScrollTrigger.update, gsap)
   })
   starting = mine
   return mine
 }
 
-function run(lenis: Lenis, update: () => void): Lenis {
-  const gsap = registerGsap()
+function run(lenis: Lenis, update: () => void, gsap: typeof Gsap): Lenis {
   const tick = (time: number) => lenis.raf(time * 1000)
   lenis.on('scroll', update)
   gsap.ticker.add(tick)

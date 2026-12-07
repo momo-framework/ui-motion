@@ -33,6 +33,7 @@
 - `Motion` и `MotionGroup` (элементы, вошедшие вместе, появляются по очереди), `motionTransition()` и `pageTransition()` для `<Transition>` и `<RouterView>`.
 - `v-reveal` на ScrollTrigger со словами, строками или буквами из SplitText, `v-parallax`, `v-magnetic`. ScrollTrigger и SplitText загружаются, только когда их использует директива.
 - Плавный скролл на Lenis, привязанный к тикеру GSAP, встаёт на паузу, пока страница заблокирована, и выключен внутри диалогов, меню и поповеров. Lenis загружается, только когда включается плавная прокрутка: `startSmoothScroll()` возвращает промис с ним, а `useMotion().scroll()` даёт ScrollTrigger и SplitText.
+- GSAP не входит в первую загрузку страницы: он грузится, когда браузер свободен после `installMotion`, или на первой анимации. `useMotion().gsap()` отдаёт его через промис.
 - Системное «уменьшить движение» превращает любой пресет в короткое затухание или в ничто с `reducedMotion: 'none'`.
 - Пакет ничего не знает о UI-ките. `@momo-framework/ui` зависит от него и анимирует свои оверлеи этими пресетами.
 
@@ -96,17 +97,23 @@ defineMotionPreset('spin-in', {
 
 ```bash
 pnpm install
+pnpm exec playwright install chromium
 pnpm run lint
 pnpm run typecheck
 pnpm run test
 pnpm run build
+pnpm run storybook
 ```
 
-`pnpm run test` запускает тесты в happy-dom и падает при покрытии ниже 100%.
+`pnpm run test` запускает тесты в happy-dom и каждую историю в Chromium с проверкой доступности и падает при покрытии ниже 100%.
 
 ## Статус
 
-0.2, поддерживается. Публичный API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+0.3, поддерживается. Публичный API: `MomoMotion` и `installMotion` с их опциями, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+
+## Storybook
+
+Каждый компонент со всеми вариантами есть в [Storybook](https://momo-framework.github.io/ui-motion/). [Storybook кита](https://momo-framework.github.io/ui/) тоже показывает его в боковой панели.
 
 ## Лицензия
 

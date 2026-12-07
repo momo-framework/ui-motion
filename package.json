@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/motion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Motion of Momo on GSAP: more than forty presets, transitions, scroll reveals and smooth scroll on Lenis, for Vue with or without Momo UI",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
@@ -8,6 +8,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/momo-framework/ui-motion.git"
+  },
+  "storybook": {
+    "url": "https://momo-framework.github.io/ui-motion/"
   },
   "type": "module",
   "sideEffects": false,
@@ -31,8 +34,10 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --coverage",
-    "prepack": "pnpm run build"
+    "test": "vitest run --coverage --project unit --project storybook",
+    "prepack": "pnpm run build",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -45,16 +50,29 @@
     "access": "public"
   },
   "devDependencies": {
+    "@fontsource/roboto": "^5.3.0",
+    "@momo-framework/themes": "^0.4.0",
+    "@storybook/addon-a11y": "^11.0.2",
+    "@storybook/addon-docs": "^11.0.2",
+    "@storybook/addon-vitest": "^11.0.2",
+    "@storybook/vue3-vite": "^11.0.2",
     "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@vitest/browser-playwright": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vue/test-utils": "^2.6.0",
     "eslint": "^10.16.0",
     "happy-dom": "^21.0.4",
+    "playwright": "1.65.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "^11.0.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
-    "vue": "^3.5.47"
+    "vue": "^3.5.47",
+    "vue-component-meta": "3.4.0"
   }
 }

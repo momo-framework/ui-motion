@@ -1,4 +1,4 @@
-import { durationOf, easeOf, reduced, registerGsap, settings } from './engine.ts'
+import { durationOf, easeOf, loadGsap, loadedGsap, reduced, settings } from './engine.ts'
 import { motionPreset } from './presets.ts'
 import type { MotionPreset, PresetContext, Vars, VarsOf } from './presets.ts'
 
@@ -49,10 +49,11 @@ function cleared(...sets: Vars[]): string {
 export function enter(targets: Targets, input: PresetInput, options: PlayOptions = {}): Promise<void> {
   const list = listOf(targets)
   const [first] = list
-  if (!first) {
+  const gsap = loadedGsap()
+  if (!first || !gsap) {
+    void loadGsap()
     return Promise.resolve()
   }
-  const gsap = registerGsap()
   const preset = resolvePreset(input)
   const context = contextOf(first, options.placement)
   const from = varsOf(preset.from, context)
@@ -80,10 +81,11 @@ export function enter(targets: Targets, input: PresetInput, options: PlayOptions
 export function leave(targets: Targets, input: PresetInput, options: PlayOptions = {}): Promise<void> {
   const list = listOf(targets)
   const [first] = list
-  if (!first) {
+  const gsap = loadedGsap()
+  if (!first || !gsap) {
+    void loadGsap()
     return Promise.resolve()
   }
-  const gsap = registerGsap()
   const preset = resolvePreset(input)
   const vars = varsOf(preset.leave ?? preset.from, contextOf(first, options.placement))
   gsap.killTweensOf(list)

@@ -1,7 +1,7 @@
 import type { App, Plugin } from 'vue'
 import { Motion, MotionGroup } from './components.ts'
 import { vMagnetic, vParallax, vReveal } from './directives.ts'
-import { settings } from './engine.ts'
+import { preloadGsap, settings } from './engine.ts'
 import type { ReducedMotion } from './engine.ts'
 import { defineMotionPreset } from './presets.ts'
 import type { MotionPreset } from './presets.ts'
@@ -36,7 +36,11 @@ export function installMotion(app: App, options: MomoMotionOptions = {}): void {
     app.directive('parallax', vParallax)
     app.directive('magnetic', vMagnetic)
   }
-  if (options.smooth && typeof window !== 'undefined') {
+  if (typeof window === 'undefined') {
+    return
+  }
+  preloadGsap()
+  if (options.smooth) {
     void startSmoothScroll(options.smooth === true ? {} : options.smooth)
   }
 }

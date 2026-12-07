@@ -1,7 +1,7 @@
 import type { Directive } from 'vue'
 import { enter, leave, contextOf, resolvePreset, varsOf } from './animate.ts'
 import type { PresetInput } from './animate.ts'
-import { loadScroll, reduced, registerGsap } from './engine.ts'
+import { loadGsap, loadScroll, loadedGsap, reduced } from './engine.ts'
 import type { ScrollPlugins } from './engine.ts'
 
 export interface RevealOptions {
@@ -42,16 +42,20 @@ const revealed = cleanups()
 const parallaxed = cleanups()
 const magnetic = cleanups()
 
-function onScroll(kept: Cleanups, element: Element, start: (plugins: ScrollPlugins) => Cleanup): void {
+function whenLoaded<T>(kept: Cleanups, element: Element, load: () => Promise<T>, start: (loaded: T) => Cleanup): void {
   let gone = false
   kept.remember(element, () => {
     gone = true
   })
-  void loadScroll().then((plugins) => {
+  void load().then((loaded) => {
     if (!gone) {
-      kept.remember(element, start(plugins))
+      kept.remember(element, start(loaded))
     }
   })
+}
+
+function onScroll(kept: Cleanups, element: HTMLElement, start: (plugins: ScrollPlugins) => Cleanup): void {
+  whenLoaded(kept, element, loadScroll, start)
 }
 
 function childrenOf(element: HTMLElement, options: RevealOptions): Element[] {
@@ -68,19 +72,25 @@ export const vReveal: Directive<HTMLElement, PresetInput | RevealOptions | undef
     if (reduced()) {
       return
     }
-    const gsap = registerGsap()
     const preset = resolvePreset(options.preset ?? (options.split ? 'rise' : 'fade-up'))
-    const hide = (targets: Element[]) => gsap.set(targets, { ...varsOf(preset.from, contextOf(element)), immediateRender: true })
     const kind = options.split
     const plain = kind ? [] : childrenOf(element, options)
-    if (!kind) {
-      hide(plain)
+    const early = loadedGsap()
+    const veiled = !kind && !early
+    if (early && !kind) {
+      early.set(plain, { ...varsOf(preset.from, contextOf(element)), immediateRender: true })
     }
-    onScroll(revealed, element, ({ ScrollTrigger, SplitText }) => {
+    if (veiled) {
+      element.style.visibility = 'hidden'
+    }
+    onScroll(revealed, element, ({ gsap, ScrollTrigger, SplitText }) => {
       const split = kind ? SplitText.create(element, { type: kind, mask: kind }) : undefined
       const targets = split && kind ? split[kind] : plain
-      if (split) {
-        hide(targets)
+      if (split || veiled) {
+        gsap.set(targets, { ...varsOf(preset.from, contextOf(element)), immediateRender: true })
+      }
+      if (veiled) {
+        element.style.removeProperty('visibility')
       }
       const stagger = options.stagger ?? (targets.length > 1 ? 0.06 : undefined)
       const once = options.once ?? true
@@ -106,9 +116,8 @@ export const vParallax: Directive<HTMLElement, number | ParallaxOptions | undefi
     if (reduced()) {
       return
     }
-    const gsap = registerGsap()
     const { speed = 0.2, axis = 'y' } = typeof binding.value === 'number' ? { speed: binding.value } : binding.value ?? {}
-    onScroll(parallaxed, element, () => {
+    onScroll(parallaxed, element, ({ gsap }) => {
       const tween = gsap.fromTo(element, { [axis]: -speed * 100 }, {
         [axis]: speed * 100,
         ease: 'none',
@@ -128,25 +137,26 @@ export const vMagnetic: Directive<HTMLElement, number | undefined> = {
     if (reduced()) {
       return
     }
-    const gsap = registerGsap()
     const strength = binding.value ?? 0.3
-    const x = gsap.quickTo(element, 'x', { duration: 0.4, ease: 'power3.out' })
-    const y = gsap.quickTo(element, 'y', { duration: 0.4, ease: 'power3.out' })
-    const move = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') {
-        return
+    whenLoaded(magnetic, element, loadGsap, (gsap) => {
+      const x = gsap.quickTo(element, 'x', { duration: 0.4, ease: 'power3.out' })
+      const y = gsap.quickTo(element, 'y', { duration: 0.4, ease: 'power3.out' })
+      const move = (event: PointerEvent) => {
+        if (event.pointerType !== 'mouse') {
+          return
+        }
+        const box = element.getBoundingClientRect()
+        x((event.clientX - box.left - box.width / 2) * strength)
+        y((event.clientY - box.top - box.height / 2) * strength)
       }
-      const box = element.getBoundingClientRect()
-      x((event.clientX - box.left - box.width / 2) * strength)
-      y((event.clientY - box.top - box.height / 2) * strength)
-    }
-    const away = () => void gsap.to(element, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' })
-    element.addEventListener('pointermove', move)
-    element.addEventListener('pointerleave', away)
-    magnetic.remember(element, () => {
-      element.removeEventListener('pointermove', move)
-      element.removeEventListener('pointerleave', away)
-      gsap.killTweensOf(element)
+      const away = () => void gsap.to(element, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' })
+      element.addEventListener('pointermove', move)
+      element.addEventListener('pointerleave', away)
+      return () => {
+        element.removeEventListener('pointermove', move)
+        element.removeEventListener('pointerleave', away)
+        gsap.killTweensOf(element)
+      }
     })
   },
   beforeUnmount: magnetic.forget,

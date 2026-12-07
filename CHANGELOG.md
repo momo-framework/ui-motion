@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+### Added
+
+- Storybook with every component and its variants at https://momo-framework.github.io/ui-motion/, also shown in the Storybook of the kit. `pnpm test` runs each story in Chromium with an accessibility check.
+
+### Changed
+
+- GSAP is no longer in the first load of the page: it loads when the browser is idle after `installMotion`, or on the first animation. A page with one button of `@momo-framework/ui` gets 34 KB gzip of JS instead of 63 KB. An animation asked for before GSAP is there shows the element at once, and `v-reveal` keeps its element hidden until GSAP can play it.
+- `useMotion().gsap` is a function that resolves with GSAP: `const gsap = await useMotion().gsap()`.
+
 ## [0.2.0] - 2026-12-02
 
 ### Changed
