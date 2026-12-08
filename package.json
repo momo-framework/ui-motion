@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/motion",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Motion of Momo on GSAP: more than forty presets, transitions, scroll reveals and smooth scroll on Lenis, for Vue with or without Momo UI",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",

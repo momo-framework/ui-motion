@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-07
+
+### Changed
+
+- The logo in the READMEs is the mark of Momo again, `png/mark/momo-mark-480.png` from `momo-framework/design-assets`.
+
+### Fixed
+
+- The stories in Storybook take the colours of the preset again instead of `noir` and `neutral`. The sidebar, the toolbar and the docs pages of Storybook stay neutral.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
