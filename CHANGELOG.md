@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Presets that fade, move, scale, turn, clip or resize play through the Web Animations API. A page with dialogs, menus and tooltips makes no request for GSAP, the first animation is no longer skipped, and a reversed animation goes on from where it is.
 - `preload` of the plugin loads GSAP while the browser is idle.
-- `useMotionSettings()` and the option `settings` of `motionEnter()`, `motionLeave()` and `motionTransition()`; `stopMotion()`.
+- `useMotionSettings()`, `motionSettingsOf(instance)` for directives and the option `settings` of `motionEnter()`, `motionLeave()` and `motionTransition()`; `stopMotion()`.
 - `useMotion().split()` loads SplitText.
 
 ### Changed

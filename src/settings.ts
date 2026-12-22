@@ -18,4 +18,4 @@ export const provideMotionSettings = (app: App, own: MotionSettings) => app.prov
 
 export const useMotionSettings = (): MotionSettings => (hasInjectionContext() ? inject(MOTION, settings) : settings)
 
-export const settingsOf = (instance: unknown): MotionSettings | undefined => (instance as ComponentPublicInstance | null)?.$?.appContext.provides[MOTION as symbol] as MotionSettings | undefined
+export const motionSettingsOf = (instance: unknown): MotionSettings => ((instance as ComponentPublicInstance | null)?.$?.appContext.provides[MOTION as symbol] as MotionSettings | undefined) ?? settings

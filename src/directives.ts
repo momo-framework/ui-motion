@@ -3,7 +3,7 @@ import { enter, leave, contextOf, rememberInline, resolvePreset, restoreInline, 
 import type { PresetInput } from './animate.ts'
 import { loadGsap, loadScroll, loadSplit, loadedGsap, reduced } from './engine.ts'
 import type { gsap, ScrollPlugins, SplitText } from './engine.ts'
-import { settings as shared, settingsOf } from './settings.ts'
+import { motionSettingsOf } from './settings.ts'
 
 export interface RevealOptions {
   preset?: PresetInput
@@ -61,7 +61,7 @@ function whenLoaded<T>(kept: Cleanups, element: Element, load: () => Promise<T>,
   })
 }
 
-const settingsIn = (binding: DirectiveBinding<unknown, string, string>) => settingsOf(binding.instance) ?? shared
+const settingsIn = (binding: DirectiveBinding<unknown, string, string>) => motionSettingsOf(binding.instance)
 
 function childrenOf(element: HTMLElement, options: RevealOptions): Element[] {
   if (options.children) {
