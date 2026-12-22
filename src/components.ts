@@ -2,6 +2,7 @@ import { defineComponent, h, Transition, TransitionGroup } from 'vue'
 import type { PropType } from 'vue'
 import { enter, leave } from './animate.ts'
 import type { PresetInput } from './animate.ts'
+import { useMotionSettings } from './settings.ts'
 import { motionTransition } from './transition.ts'
 
 const shared = {
@@ -46,7 +47,8 @@ export const MotionGroup = defineComponent({
       }
       return entering++
     }
-    const timing = () => ({ duration: props.duration, ease: props.ease })
+    const settings = useMotionSettings()
+    const timing = () => ({ settings, duration: props.duration, ease: props.ease })
     return () => h(TransitionGroup, {
       tag: props.tag,
       css: false,

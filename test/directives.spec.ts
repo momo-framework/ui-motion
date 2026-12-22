@@ -3,11 +3,13 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
-import { useMotion, vMagnetic, vParallax, vReveal } from '../src/index.ts'
+import { loadScroll, loadSplit } from '../src/gsap.ts'
+import { vMagnetic, vParallax, vReveal } from '../src/index.ts'
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 120))
 const loaded = async () => {
-  await useMotion().scroll()
+  await Promise.all([loadScroll(), loadSplit()])
+  await new Promise(resolve => setTimeout(resolve, 0))
 }
 
 const host = (template: string, setup: () => Record<string, unknown> = () => ({})) => mount(defineComponent({

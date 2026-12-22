@@ -1,5 +1,4 @@
-import type { gsap } from 'gsap'
-import type { EaseToken, Pace } from './engine.ts'
+import type { EaseToken, Pace } from './tokens.ts'
 
 export interface PresetContext {
   element: Element
@@ -7,7 +6,7 @@ export interface PresetContext {
   placement?: string
 }
 
-export type Vars = gsap.TweenVars
+export type Vars = Record<string, unknown>
 
 export type VarsOf = Vars | ((context: PresetContext) => Vars)
 

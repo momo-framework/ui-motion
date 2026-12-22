@@ -1,8 +1,10 @@
-import type { Directive } from 'vue'
-import { enter, leave, contextOf, resolvePreset, varsOf } from './animate.ts'
+import type { Directive, DirectiveBinding } from 'vue'
+import { enter, leave, contextOf, rememberInline, resolvePreset, restoreInline, stopMotion, varsOf } from './animate.ts'
 import type { PresetInput } from './animate.ts'
-import { loadGsap, loadScroll, loadedGsap, reduced } from './engine.ts'
-import type { ScrollPlugins } from './engine.ts'
+import { loadGsap, loadScroll, loadSplit, loadedGsap } from './engine.ts'
+import type { gsap, ScrollPlugins, SplitText } from './engine.ts'
+import { motionSettingsOf } from './settings.ts'
+import { reduced } from './tokens.ts'
 
 export interface RevealOptions {
   preset?: PresetInput
@@ -42,21 +44,25 @@ const revealed = cleanups()
 const parallaxed = cleanups()
 const magnetic = cleanups()
 
-function whenLoaded<T>(kept: Cleanups, element: Element, load: () => Promise<T>, start: (loaded: T) => Cleanup): void {
+const nothing = () => undefined
+
+function whenLoaded<T>(kept: Cleanups, element: Element, load: () => Promise<T>, start: (loaded: T) => Cleanup, restore: Cleanup = nothing): void {
   let gone = false
   kept.remember(element, () => {
     gone = true
+    restore()
   })
-  void load().then((loaded) => {
+  load().then((loaded) => {
     if (!gone) {
       kept.remember(element, start(loaded))
     }
+  }).catch((error: unknown) => {
+    restore()
+    console.warn('[Momo] motion: GSAP did not load, the element stays without its animation.', error)
   })
 }
 
-function onScroll(kept: Cleanups, element: HTMLElement, start: (plugins: ScrollPlugins) => Cleanup): void {
-  whenLoaded(kept, element, loadScroll, start)
-}
+const settingsIn = (binding: DirectiveBinding<unknown, string, string>) => motionSettingsOf(binding.instance)
 
 function childrenOf(element: HTMLElement, options: RevealOptions): Element[] {
   if (options.children) {
@@ -65,59 +71,82 @@ function childrenOf(element: HTMLElement, options: RevealOptions): Element[] {
   return [element]
 }
 
+type RevealTools = ScrollPlugins & { SplitText?: typeof SplitText }
+
+const loadReveal = (split: boolean) => async (): Promise<RevealTools> => {
+  const [plugins, SplitText] = await Promise.all([loadScroll(), split ? loadSplit() : undefined])
+  return { ...plugins, SplitText }
+}
+
 export const vReveal: Directive<HTMLElement, PresetInput | RevealOptions | undefined> = {
   mounted(element, binding) {
     const value = binding.value
     const options: RevealOptions = typeof value === 'string' || (value && 'from' in value) ? { preset: value } : value ?? {}
-    if (reduced()) {
+    const settings = settingsIn(binding)
+    if (reduced(settings)) {
       return
     }
-    const preset = resolvePreset(options.preset ?? (options.split ? 'rise' : 'fade-up'))
+    const preset = resolvePreset(options.preset ?? (options.split ? 'rise' : 'fade-up'), settings)
     const kind = options.split
     const plain = kind ? [] : childrenOf(element, options)
     const early = loadedGsap()
     const veiled = !kind && !early
+    const before = element.style.visibility
+    const unveil = () => {
+      if (veiled) {
+        element.style.visibility = before
+      }
+    }
+    const hide = (engine: typeof gsap, targets: Element[]) => {
+      const hidden = varsOf(preset.from, contextOf(element))
+      rememberInline(targets, Object.keys(hidden))
+      engine.set(targets, { ...hidden, immediateRender: true })
+    }
     if (early && !kind) {
-      early.set(plain, { ...varsOf(preset.from, contextOf(element)), immediateRender: true })
+      hide(early, plain)
     }
     if (veiled) {
       element.style.visibility = 'hidden'
     }
-    onScroll(revealed, element, ({ gsap, ScrollTrigger, SplitText }) => {
-      const split = kind ? SplitText.create(element, { type: kind, mask: kind }) : undefined
+    const show = (tools: RevealTools) => {
+      const { ScrollTrigger } = tools
+      const split = kind ? tools.SplitText?.create(element, { type: kind, mask: kind }) : undefined
       const targets = split && kind ? split[kind] : plain
       if (split || veiled) {
-        gsap.set(targets, { ...varsOf(preset.from, contextOf(element)), immediateRender: true })
+        hide(tools.gsap, targets)
       }
-      if (veiled) {
-        element.style.removeProperty('visibility')
-      }
+      unveil()
       const stagger = options.stagger ?? (targets.length > 1 ? 0.06 : undefined)
       const once = options.once ?? true
       const trigger = ScrollTrigger.create({
         trigger: element,
         start: options.start ?? 'top 85%',
         once,
-        onEnter: () => void enter(targets, preset, { stagger, delay: options.delay, duration: options.duration }),
-        onLeaveBack: once ? undefined : () => void leave(targets, preset, { stagger }),
+        onEnter: () => {
+          restoreInline(targets)
+          void enter(targets, preset, { stagger, delay: options.delay, duration: options.duration, settings })
+        },
+        onLeaveBack: once ? undefined : () => void leave(targets, preset, { stagger, settings }),
       })
       return () => {
         trigger.kill()
-        gsap.killTweensOf(targets)
+        stopMotion(targets)
+        restoreInline(targets)
         split?.revert()
       }
-    })
+    }
+    whenLoaded(revealed, element, loadReveal(kind !== undefined), show, unveil)
   },
   beforeUnmount: revealed.forget,
 }
 
 export const vParallax: Directive<HTMLElement, number | ParallaxOptions | undefined> = {
   mounted(element, binding) {
-    if (reduced()) {
+    if (reduced(settingsIn(binding))) {
       return
     }
     const { speed = 0.2, axis = 'y' } = typeof binding.value === 'number' ? { speed: binding.value } : binding.value ?? {}
-    onScroll(parallaxed, element, ({ gsap }) => {
+    whenLoaded(parallaxed, element, loadScroll, ({ gsap }) => {
       const tween = gsap.fromTo(element, { [axis]: -speed * 100 }, {
         [axis]: speed * 100,
         ease: 'none',
@@ -134,7 +163,7 @@ export const vParallax: Directive<HTMLElement, number | ParallaxOptions | undefi
 
 export const vMagnetic: Directive<HTMLElement, number | undefined> = {
   mounted(element, binding) {
-    if (reduced()) {
+    if (reduced(settingsIn(binding))) {
       return
     }
     const strength = binding.value ?? 0.3
@@ -149,13 +178,16 @@ export const vMagnetic: Directive<HTMLElement, number | undefined> = {
         x((event.clientX - box.left - box.width / 2) * strength)
         y((event.clientY - box.top - box.height / 2) * strength)
       }
-      const away = () => void gsap.to(element, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' })
+      let back: gsap.core.Tween | undefined
+      const away = () => void (back = gsap.to(element, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }))
       element.addEventListener('pointermove', move)
       element.addEventListener('pointerleave', away)
       return () => {
         element.removeEventListener('pointermove', move)
         element.removeEventListener('pointerleave', away)
-        gsap.killTweensOf(element)
+        x.tween.kill()
+        y.tween.kill()
+        back?.kill()
       }
     })
   },

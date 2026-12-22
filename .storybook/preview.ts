@@ -1,59 +1,37 @@
-import { createTheme, presets, toCss } from '@momo-framework/themes'
-import type { PresetName } from '@momo-framework/themes'
-import type { Preview } from '@storybook/vue3-vite'
+import { toCss } from '@momo-framework/themes'
+import type { Preset } from '@momo-framework/themes'
+import { momoPreview } from '@momo-framework/themes/storybook/preview'
 import { setup } from '@storybook/vue3-vite'
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
+import '@momo-framework/themes/storybook/stories.css'
+import '@momo-framework/themes/storybook/docs.css'
 import { MomoMotion } from '../src/index.ts'
 import '../stories/stories.css'
-import './docs.css'
-import { storedScheme } from './brand.ts'
-import { storedLanguage } from './language.ts'
-import { MomoDocsContainer, MomoDocsPage } from './docs.ts'
+import { storyEngine } from './engine.ts'
+
+const testing = import.meta.env.MODE === 'test'
 
 setup((app) => {
-  app.use(MomoMotion, { speed: import.meta.env.MODE === 'test' ? 1000 : 1 })
+  app.use(MomoMotion, { engine: storyEngine(), speed: testing ? 1000 : 1 })
 })
 
-function applyTokens(name: string) {
-  let style = document.getElementById('momo-tokens')
-  if (!style) {
-    style = document.createElement('style')
-    style.id = 'momo-tokens'
+function paint(preset: Preset): void {
+  const known = document.getElementById('momo-tokens')
+  const style = known ?? Object.assign(document.createElement('style'), { id: 'momo-tokens' })
+  style.textContent = toCss(preset)
+  if (!known) {
     document.head.append(style)
   }
-  style.textContent = toCss(createTheme(presets[name as PresetName] ?? presets.material, {}))
 }
 
-const item = (value: string, title = value) => ({ value, title })
-
-const preview: Preview = {
-  globalTypes: {
-    preset: { description: 'Preset: durations and eases of the design language', toolbar: { title: 'Preset', icon: 'paintbrush', items: Object.keys(presets).map(n => item(n)), dynamicTitle: true } },
-    scheme: { description: 'Colour scheme', toolbar: { title: 'Scheme', icon: 'mirror', items: [item('light'), item('dark')], dynamicTitle: true } },
-    dir: { description: 'Direction of the text', toolbar: { title: 'Direction', icon: 'transfer', items: [item('ltr', 'LTR'), item('rtl', 'RTL')], dynamicTitle: true } },
-    locale: { description: 'Language of Storybook', toolbar: { title: 'Language', icon: 'globe', items: [item('en', 'English'), item('ru', 'Русский')], dynamicTitle: true } },
-  },
-  initialGlobals: { preset: 'material', scheme: storedScheme(), dir: 'ltr', locale: storedLanguage() },
-  decorators: [
-    (story, context) => {
-      const g = context.globals
-      applyTokens(g.preset as string)
-      document.documentElement.dataset.theme = g.scheme
-      document.documentElement.dir = g.dir
-      document.documentElement.lang = g.locale
-      const docs = context.viewMode === 'docs'
-      return { components: { story }, template: `<div class="sb-momo${docs ? ' sb-momo--docs' : ''}" dir="${g.dir}"><story /></div>` }
-    },
-  ],
-  parameters: {
-    layout: 'fullscreen',
-    controls: { expanded: true, sort: 'none' },
-    a11y: { test: 'error' },
-    docs: { container: MomoDocsContainer, page: MomoDocsPage, toc: { headingSelector: 'h2, h3', title: 'On this page' }, canvas: { sourceState: 'hidden', withToolbar: false } },
-  },
+export default {
+  ...momoPreview({
+    paint,
+    tools: ['preset', 'primary', 'surface'],
+    languages: ['en', 'ru'],
+    colours: testing ? 'preset' : 'neutral',
+  }),
   tags: ['autodocs'],
 }
-
-export default preview
