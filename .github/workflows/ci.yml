@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: momo-framework/ui/.github/actions/release@44ea5c77c6b05ba8674d33c8816d8af7e0b849ff
+      - uses: momo-framework/ui/.github/actions/release@9d74cf6ac494b25338b303b754c0f2ab12bef836
         with:
           size: 45000
           files: 70
@@ -52,7 +52,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7
-      - uses: momo-framework/ui/.github/actions/release@44ea5c77c6b05ba8674d33c8816d8af7e0b849ff
+      - uses: momo-framework/ui/.github/actions/release@9d74cf6ac494b25338b303b754c0f2ab12bef836
         with:
           size: 45000
           files: 70
