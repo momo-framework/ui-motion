@@ -1,5 +1,6 @@
 import { enter, leave } from './animate.ts'
 import type { PlayOptions, PresetInput } from './animate.ts'
+import { useMotionSettings } from './settings.ts'
 
 export interface TransitionOptions extends PlayOptions {
   leave?: PresetInput
@@ -16,7 +17,8 @@ export interface MotionTransitionProps {
 }
 
 export function motionTransition(preset: PresetInput, options: TransitionOptions = {}): MotionTransitionProps {
-  const { leave: away = preset, mode, appear, ...motion } = options
+  const { leave: away = preset, mode, appear, settings = useMotionSettings(), ...timing } = options
+  const motion = { ...timing, settings }
   return {
     css: false,
     mode,

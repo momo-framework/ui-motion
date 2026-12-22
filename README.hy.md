@@ -32,8 +32,8 @@
 - Տևողություններն ու կորերը վերցվում են Momo UI պրեսեթի `--m-motion-*` տոկեններից, ուստի Material-ը և Fluent-ը շարժվում են տարբեր կերպ։ Առանց տոկենների պրեսեթներն օգտագործում են իրենց արժեքները։
 - `Motion` և `MotionGroup` (միասին մտնող տարրերը հայտնվում են հերթով), `motionTransition()` և `pageTransition()` `<Transition>`-ի և `<RouterView>`-ի համար։
 - `v-reveal` ScrollTrigger-ով՝ SplitText-ի բառերով, տողերով կամ տառերով, `v-parallax`, `v-magnetic`։ ScrollTrigger-ը և SplitText-ը բեռնվում են միայն երբ դիրեկտիվը դրանք օգտագործում է։
-- Սահուն սքրոլ Lenis-ով՝ կապված GSAP-ի թիքերին, կանգնում է, երբ էջը կողպված է, և անջատված է դիալոգների, մենյուների և պոպովերների ներսում։ Lenis-ը բեռնվում է միայն սահուն ոլորումը միացնելիս. `startSmoothScroll()`-ը վերադարձնում է նրանով promise, իսկ `useMotion().scroll()`-ը տալիս է ScrollTrigger-ը և SplitText-ը։
-- GSAP-ը էջի առաջին բեռնման մեջ չէ՝ այն բեռնվում է `installMotion`-ից հետո, երբ բրաուզերն ազատ է, կամ առաջին անիմացիայի ժամանակ։ `useMotion().gsap()`-ը վերադարձնում է այն promise-ով։
+- Lenis-ով սահուն սքրոլը առանձին մուտք է՝ `@momo-framework/motion/smooth`, այն հավելվածների համար, որոնք տեղադրում են `lenis`-ը։ Այն կանգնում է, երբ էջը կողպված է, անջատված է դիալոգների, մենյուների և պոպովերների ներսում և հետևում է շարժման համակարգային կարգավորմանը։
+- Տեղաշարժի, մարման, մասշտաբի, պտույտի, կտրման և չափի պրեսեթները բրաուզերն ինքն է նվագարկում Web Animations API-ով, առանց GSAP-ի։ GSAP-ը բեռնվում է առաջին պրեսեթի կամ կորի ժամանակ, որին այն պետք է (`pop`, `bounce`, `elastic`, `drop`, `flip-x`, `flip-y`, `swing`, `tilt`, `skew`), և այդ առաջին ցուցադրումը սովորական մարում է։ `preload: true`-ն բեռնում է այն, երբ բրաուզերն ազատ է։ `useMotion()`-ը տալիս է GSAP-ը, ScrollTrigger-ը և SplitText-ը ըստ պահանջի։
 - Համակարգի «նվազեցնել շարժումը» կարգավորումը ցանկացած պրեսեթ դարձնում է կարճ մարում կամ ոչինչ՝ `reducedMotion: 'none'`-ով։
 - Փաթեթը ոչինչ չգիտի UI կիտի մասին։ `@momo-framework/ui`-ն կախված է դրանից և այս պրեսեթներով անիմացիա է տալիս իր օվերլեյներին։
 
@@ -48,14 +48,23 @@ pnpm add @momo-framework/motion
 ```ts
 import { MomoMotion } from '@momo-framework/motion'
 
-app.use(MomoMotion, { smooth: true, speed: 1, reducedMotion: 'fade' })
+app.use(MomoMotion, { speed: 1, reducedMotion: 'fade' })
+```
+
+Սահուն սքրոլի համար հավելվածը տեղադրում է `lenis`-ը․
+
+```ts
+import { smoothScroll } from '@momo-framework/motion/smooth'
+
+app.use(MomoMotion, { smooth: smoothScroll({ lerp: 0.1 }) })
 ```
 
 Կոմպոնենտում՝
 
 ```vue
 <script setup lang="ts">
-import { pageTransition, useSmoothScroll } from '@momo-framework/motion'
+import { pageTransition } from '@momo-framework/motion'
+import { useSmoothScroll } from '@momo-framework/motion/smooth'
 
 const { scrollTo } = useSmoothScroll()
 </script>
@@ -119,7 +128,7 @@ pnpm run storybook
 
 ## Կարգավիճակ
 
-0.4, աջակցվում է։ Հանրային API՝ `MomoMotion` և `installMotion` իրենց ընտրանքներով, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`։
+0.5, աջակցվում է։ Հանրային API՝ `MomoMotion` և `installMotion` իրենց ընտրանքներով, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useMotionSettings`, `stopMotion`։ Մուտք `@momo-framework/motion/smooth`՝ `smoothScroll`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`։
 
 ## Storybook
 

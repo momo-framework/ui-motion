@@ -5,7 +5,7 @@ description: Motion of Momo on GSAP, package @momo-framework/motion (Motion, Mot
 
 # @momo-framework/motion
 
-43 presets of motion on GSAP for Vue, timed by the `--m-motion-*` tokens of the preset of Momo UI, so Material and Fluent move differently. GSAP is not in the first load of the page: it loads when the browser is idle after the plugin is installed, or on the first animation.
+43 presets of motion on GSAP for Vue, timed by the `--m-motion-*` tokens of the preset of Momo UI, so Material and Fluent move differently. The browser itself plays presets that move, fade, scale, turn, clip or resize; GSAP loads on the first preset that needs it (`pop`, `bounce`, `elastic`, `drop`, `flip-x`, `flip-y`, `swing`, `tilt`, `skew`) or the first directive, and that first play is a plain fade.
 
 ## Rules
 
@@ -15,7 +15,7 @@ description: Motion of Momo on GSAP, package @momo-framework/motion (Motion, Mot
 4. **Something that appears and disappears is `Motion`**, a list is `MotionGroup`, a route is `pageTransition()` on `<Transition>` in `<RouterView>`.
 5. **A reveal on scroll is `v-reveal`**: `children: true` for items one after another, `split: 'words'`, `'lines'` or `'chars'` for text. Do not build one from `IntersectionObserver`.
 6. **Reduced motion is handled**: the system setting turns every preset into a short fade, `reducedMotion: 'none'` turns motion off. Do not check `prefers-reduced-motion` yourself.
-7. **Smooth scroll is opt-in**: `smooth: true` or `startSmoothScroll()`. It stops while a dialog locks the page and inside menus and popovers. `useSmoothScroll().scrollTo(target)` scrolls with it or natively.
+7. **Smooth scroll is opt-in and a separate entry**: install `lenis`, then `smooth: smoothScroll()` from `@momo-framework/motion/smooth`. It stops while a dialog locks the page and inside menus and popovers. `useSmoothScroll().scrollTo(target)` of the same entry scrolls with it or natively.
 8. **GSAP itself**: `useGsap(setup, scope)` runs `setup` when GSAP is loaded and reverts its tweens when the component unmounts. Never import `gsap` at the top of a component.
 
 ## Setup
@@ -23,7 +23,17 @@ description: Motion of Momo on GSAP, package @momo-framework/motion (Motion, Mot
 ```ts
 import { MomoMotion } from '@momo-framework/motion'
 
-app.use(MomoMotion, { smooth: false, speed: 1, reducedMotion: 'fade' })
+app.use(MomoMotion, { speed: 1, reducedMotion: 'fade' })
+```
+
+`preload: true` loads GSAP while the browser is idle, for a page where the first `pop` must not be a fade.
+
+Smooth scroll:
+
+```ts
+import { smoothScroll } from '@momo-framework/motion/smooth'
+
+app.use(MomoMotion, { smooth: smoothScroll({ lerp: 0.1 }) })
 ```
 
 With `@momo-framework/ui` the kit installs it: pass the same options as `motion` of the kit.

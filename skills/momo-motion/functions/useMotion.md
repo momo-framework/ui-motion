@@ -1,1 +1,1 @@
-Gives the engine on demand: `gsap()` and `scroll()` load GSAP and ScrollTrigger with SplitText, `enter` and `leave` play a preset, `presets` lists the names, `reduced()` tells whether motion is reduced.
+Gives the engine on demand: `gsap()` loads GSAP, `scroll()` adds ScrollTrigger, `split()` gives SplitText. `enter` and `leave` play a preset with the settings of the app, `presets` lists the names, `reduced()` tells whether motion is reduced.

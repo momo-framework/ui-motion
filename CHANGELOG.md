@@ -6,6 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+### Added
+
+- Presets that fade, move, scale, turn, clip or resize play through the Web Animations API. A page with dialogs, menus and tooltips makes no request for GSAP, the first animation is no longer skipped, and a reversed animation goes on from where it is.
+- `preload` of the plugin loads GSAP while the browser is idle.
+- `useMotionSettings()` and the option `settings` of `motionEnter()`, `motionLeave()` and `motionTransition()`; `stopMotion()`.
+- `useMotion().split()` loads SplitText.
+
+### Changed
+
+- Smooth scroll moved to `@momo-framework/motion/smooth`, and `lenis` is an optional peer dependency. Install `lenis` and replace `smooth: true` with `smooth: smoothScroll()`; `useSmoothScroll`, `startSmoothScroll` and `stopSmoothScroll` come from the same entry. The old value throws with this advice.
+- The plugin does not load GSAP on its own any more. Pass `preload: true` to keep that.
+- `useMotion().scroll()` gives GSAP and ScrollTrigger without SplitText, so parallax does not load SplitText.
+- `speed`, `reducedMotion` and `presets` of the plugin belong to the app they are given to. They used to be shared by every app on the page.
+- Smooth scroll runs on its own animation frame and does not touch `gsap.ticker.lagSmoothing()`.
+
+### Fixed
+
+- A failed load of GSAP, Lenis or a plugin is tried again on the next call, and an element with `v-reveal` is shown when GSAP does not load.
+- Smooth scroll stops when the last app that asked for it is unmounted, starts paused under an open dialog, keeps a pause made with `stop()`, and turns off and on with the reduced motion of the system.
+- `autoRaf` in the options of smooth scroll moved Lenis twice per frame.
+- `scrollTo()` without Lenis applies `offset` to an element and a selector, and respects `scroll-margin-top` and `scroll-padding-top`.
+- An animation gives the element its own inline `transform`, `opacity` and other styles back, and leaves tweens of the app on the same element alone.
+- Durations and eases come from the tokens of the nearest `ThemeScope`, read once per group.
+- An empty list and `reducedMotion: 'none'` load nothing.
+
 ## [0.4.1] - 2026-12-07
 
 ### Changed

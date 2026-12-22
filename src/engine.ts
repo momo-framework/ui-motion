@@ -2,82 +2,92 @@ import type { gsap } from 'gsap'
 import type { CustomEase } from 'gsap/CustomEase'
 import type { ScrollTrigger } from 'gsap/ScrollTrigger'
 import type { SplitText } from 'gsap/SplitText'
-
-export type ReducedMotion = 'fade' | 'none' | 'full'
+import { settings } from './settings.ts'
+import type { MotionSettings } from './settings.ts'
 
 export type Pace = 'fast' | 'normal' | 'slow'
 
 export type EaseToken = 'easing' | 'enter' | 'exit'
 
-export interface MotionSettings {
-  reducedMotion: ReducedMotion
-  speed: number
-}
-
-export const settings: MotionSettings = { reducedMotion: 'fade', speed: 1 }
-
 const PACE: Record<Pace, number> = { fast: 0.15, normal: 0.25, slow: 0.45 }
 const EASE: Record<EaseToken, string> = { easing: 'power2.inOut', enter: 'expo.out', exit: 'power2.in' }
 const eases = new Set<string>()
+
 export interface ScrollPlugins {
   gsap: typeof gsap
   ScrollTrigger: typeof ScrollTrigger
-  SplitText: typeof SplitText
 }
 
 let engine: typeof gsap | undefined
 let ease: typeof CustomEase | undefined
-let core: Promise<typeof gsap> | undefined
-let scroll: Promise<ScrollPlugins> | undefined
+let trigger: typeof ScrollTrigger | undefined
 
-export function loadGsap(): Promise<typeof gsap> {
-  core ??= Promise.all([import('gsap'), import('gsap/CustomEase')]).then(([main, custom]) => {
-    main.gsap.registerPlugin(custom.CustomEase)
-    ease = custom.CustomEase
-    engine = main.gsap
-    return main.gsap
-  })
-  return core
+function once<T>(load: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | undefined
+  return () => {
+    if (!pending) {
+      const mine = load()
+      pending = mine
+      mine.catch(() => {
+        pending = undefined
+      })
+    }
+    return pending
+  }
 }
 
-export function loadedGsap(): typeof gsap | undefined {
-  return engine
-}
+export const loadGsap = once(async (): Promise<typeof gsap> => {
+  const [main, custom] = await Promise.all([import('gsap'), import('gsap/CustomEase')])
+  main.gsap.registerPlugin(custom.CustomEase)
+  ease = custom.CustomEase
+  engine = main.gsap
+  return main.gsap
+})
+
+export const loadScroll = once(async (): Promise<ScrollPlugins> => {
+  const [main, plugin] = await Promise.all([loadGsap(), import('gsap/ScrollTrigger')])
+  main.registerPlugin(plugin.ScrollTrigger)
+  trigger = plugin.ScrollTrigger
+  return { gsap: main, ScrollTrigger: plugin.ScrollTrigger }
+})
+
+export const loadSplit = once(async (): Promise<typeof SplitText> => {
+  const [main, plugin] = await Promise.all([loadGsap(), import('gsap/SplitText')])
+  main.registerPlugin(plugin.SplitText)
+  return plugin.SplitText
+})
+
+export const loadedGsap = (): typeof gsap | undefined => engine
+
+export const loadedScrollTrigger = (): typeof ScrollTrigger | undefined => trigger
+
+export const warmGsap = (): void => void loadGsap().catch(() => undefined)
 
 export function preloadGsap(): void {
   const idle = globalThis.requestIdleCallback ?? ((work: () => void) => setTimeout(work, 1))
-  idle(() => void loadGsap())
+  idle(warmGsap)
 }
 
-export function loadScroll(): Promise<ScrollPlugins> {
-  scroll ??= Promise.all([loadGsap(), import('gsap/ScrollTrigger'), import('gsap/SplitText')]).then(([main, trigger, split]) => {
-    main.registerPlugin(trigger.ScrollTrigger, split.SplitText)
-    return { gsap: main, ScrollTrigger: trigger.ScrollTrigger, SplitText: split.SplitText }
-  })
-  return scroll
+export function motionToken(name: string, element: Element = document.documentElement): string {
+  return getComputedStyle(element).getPropertyValue(`--m-motion-${name}`).trim()
 }
 
-function token(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(`--m-motion-${name}`).trim()
-}
-
-export function durationOf(pace: Pace): number {
-  const raw = token(pace)
+export function durationOf(pace: Pace, element?: Element, { speed }: MotionSettings = settings): number {
+  const raw = motionToken(pace, element)
   const value = Number.parseFloat(raw)
   const seconds = Number.isFinite(value) ? (raw.endsWith('ms') ? value / 1000 : value) : PACE[pace]
-  return seconds / settings.speed
+  return seconds / speed
 }
 
-export function easeOf(name: string): string {
-  if (!(name in EASE)) {
+export const isEaseToken = (name: string): name is EaseToken => Object.hasOwn(EASE, name)
+
+export function easeOf(name: string, element?: Element): string {
+  if (!isEaseToken(name)) {
     return name
   }
-  const points = /^cubic-bezier\(([^)]+)\)$/.exec(token(name))?.[1]?.replace(/\s+/g, '')
-  if (!points) {
-    return EASE[name as EaseToken]
-  }
-  if (!ease) {
-    return EASE[name as EaseToken]
+  const points = /^cubic-bezier\(([^)]+)\)$/.exec(motionToken(name, element))?.[1]?.replace(/\s+/g, '')
+  if (!points || !ease) {
+    return EASE[name]
   }
   const id = `momo-${points}`
   if (!eases.has(id)) {
@@ -87,8 +97,10 @@ export function easeOf(name: string): string {
   return id
 }
 
-export function reduced(): boolean {
-  return settings.reducedMotion !== 'full' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+export const systemReduced = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export function reduced({ reducedMotion }: MotionSettings = settings): boolean {
+  return reducedMotion !== 'full' && systemReduced()
 }
 
 export type { gsap, ScrollTrigger, SplitText }

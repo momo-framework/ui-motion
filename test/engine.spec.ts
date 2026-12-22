@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { durationOf, easeOf, loadedGsap, reduced, settings } from '../src/engine.ts'
+import { durationOf, easeOf, loadedGsap, reduced } from '../src/engine.ts'
+import { settings } from '../src/settings.ts'
 
 afterEach(() => {
   document.documentElement.removeAttribute('style')

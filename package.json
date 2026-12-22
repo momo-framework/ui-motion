@@ -1,7 +1,7 @@
 {
   "name": "@momo-framework/motion",
-  "version": "0.4.1",
-  "description": "Motion of Momo on GSAP: more than forty presets, transitions, scroll reveals and smooth scroll on Lenis, for Vue with or without Momo UI",
+  "version": "0.5.0",
+  "description": "Motion of Momo: more than forty presets, transitions, scroll reveals and smooth scroll on Lenis, for Vue with or without Momo UI",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
   "homepage": "https://github.com/momo-framework/ui-motion",
@@ -23,6 +23,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./smooth": {
+      "types": "./dist/smooth.d.ts",
+      "import": "./dist/smooth.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -34,17 +38,22 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json && momo-ui-skills build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --coverage --project unit --project storybook",
+    "test": "vitest run --coverage --project unit --project browser --project storybook",
     "prepack": "pnpm run build",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static"
   },
   "dependencies": {
-    "gsap": "^3.15.1",
-    "lenis": "^1.3.30"
+    "gsap": "^3.15.1"
   },
   "peerDependencies": {
+    "lenis": "^1.3.30",
     "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "lenis": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"
@@ -64,6 +73,7 @@
     "@vue/test-utils": "^2.6.0",
     "eslint": "^10.16.0",
     "happy-dom": "^21.0.4",
+    "lenis": "^1.3.30",
     "playwright": "1.65.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",

@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, ref } from 'vue'
-import { MomoMotion, motionPreset, motionSettings, startSmoothScroll, stopSmoothScroll, useGsap, useMotion, useSmoothScroll } from '../src/index.ts'
+import { MomoMotion, Motion, motionSettings, useGsap, useMotion, useMotionSettings } from '../src/index.ts'
+import { smoothScroll, startSmoothScroll, stopSmoothScroll, useSmoothScroll } from '../src/smooth.ts'
 
 const app = () => createApp({ render: () => null })
 
@@ -20,15 +21,34 @@ describe('MomoMotion plugin', () => {
     expect(useSmoothScroll().lenis.value).toBeNull()
   })
 
-  it('takes speed, reduced motion, own presets and smooth scroll', async () => {
-    app().use(MomoMotion, { speed: 2, reducedMotion: 'none', presets: { mine: { from: { opacity: 0 } } }, smooth: true })
-    expect(motionSettings.speed).toBe(2)
-    expect(motionSettings.reducedMotion).toBe('none')
-    expect(motionPreset('mine')).toBeDefined()
-    expect(await startSmoothScroll()).not.toBeNull()
-    stopSmoothScroll()
-    app().use(MomoMotion, { smooth: { lerp: 0.1 } })
+  it('gives each app its own speed, reduced motion and presets', async () => {
+    const read = (options: object) => {
+      let seen: unknown
+      const shop = createApp(defineComponent({ setup: () => {
+        seen = { ...useMotionSettings(), names: useMotion().presets.includes('mine') }
+        return () => h(Motion, { preset: 'mine' })
+      } })).use(MomoMotion, options)
+      shop.mount(document.createElement('div'))
+      shop.unmount()
+      return seen
+    }
+    const mine = { mine: { from: { opacity: 0 } } }
+    expect(read({ speed: 2, reducedMotion: 'none', presets: mine })).toEqual({ speed: 2, reducedMotion: 'none', presets: mine, names: true })
+    expect(read({ speed: 1 })).toEqual({ speed: 1, reducedMotion: 'fade', presets: {}, names: false })
+    expect(read({ speed: 2 })).toMatchObject({ speed: 2 })
+    expect(motionSettings).toEqual({ speed: 1, reducedMotion: 'fade' })
+  })
+
+  it('runs smooth scroll while an app that asked for it is mounted', async () => {
+    const [one, two] = [app().use(MomoMotion, { smooth: smoothScroll({ lerp: 0.1 }) }), app().use(MomoMotion, { smooth: smoothScroll() })]
+    one.mount(document.createElement('div'))
+    two.mount(document.createElement('div'))
     expect((await startSmoothScroll())?.options.lerp).toBe(0.1)
+    one.unmount()
+    expect(useSmoothScroll().lenis.value).not.toBeNull()
+    two.unmount()
+    expect(useSmoothScroll().lenis.value).toBeNull()
+    expect(() => app().use(MomoMotion, { smooth: true as never })).toThrow('@momo-framework/motion/smooth')
   })
 
   it('can skip the globals', () => {
@@ -75,10 +95,16 @@ describe('composables', () => {
     const motion = useMotion()
     expect(motion.presets).toContain('fade')
     expect(typeof (await motion.gsap()).to).toBe('function')
-    const { gsap, ScrollTrigger, SplitText } = await motion.scroll()
+    const { gsap, ScrollTrigger } = await motion.scroll()
+    const SplitText = await motion.split()
     expect(typeof ScrollTrigger.create).toBe('function')
     expect(typeof SplitText.create).toBe('function')
-    expect(await motion.scroll()).toStrictEqual({ gsap, ScrollTrigger, SplitText })
+    expect(await motion.scroll()).toStrictEqual({ gsap, ScrollTrigger })
     expect(motion.reduced()).toBe(false)
+    const element = document.body.appendChild(document.createElement('p'))
+    await motion.leave(element, 'fade')
+    expect(element.style.opacity).toBe('0')
+    await motion.enter(element, 'fade')
+    expect(element.style.opacity).toBe('')
   })
 })

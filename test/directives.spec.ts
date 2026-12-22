@@ -7,7 +7,8 @@ import { useMotion, vMagnetic, vParallax, vReveal } from '../src/index.ts'
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 120))
 const loaded = async () => {
-  await useMotion().scroll()
+  await Promise.all([useMotion().scroll(), useMotion().split()])
+  await new Promise(resolve => setTimeout(resolve, 0))
 }
 
 const host = (template: string, setup: () => Record<string, unknown> = () => ({})) => mount(defineComponent({
