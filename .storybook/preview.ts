@@ -7,14 +7,14 @@ import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 import '@momo-framework/themes/storybook/stories.css'
 import '@momo-framework/themes/storybook/docs.css'
-import { gsapEngine } from '../src/gsap.ts'
 import { MomoMotion } from '../src/index.ts'
 import '../stories/stories.css'
+import { storyEngine } from './engine.ts'
 
 const testing = import.meta.env.MODE === 'test'
 
 setup((app) => {
-  app.use(MomoMotion, { engine: gsapEngine(), speed: testing ? 1000 : 1 })
+  app.use(MomoMotion, { engine: storyEngine(), speed: testing ? 1000 : 1 })
 })
 
 function paint(preset: Preset): void {
