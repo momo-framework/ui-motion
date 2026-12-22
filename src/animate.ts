@@ -30,7 +30,7 @@ export function resolvePreset(input: PresetInput, settings: MotionSettings = sha
   return typeof input === 'string' ? settings.presets?.[input] ?? motionPreset(input) : input
 }
 
-export function listOf(targets: Targets): Element[] {
+function listOf(targets: Targets): Element[] {
   return targets instanceof Element ? [targets] : [...targets]
 }
 
