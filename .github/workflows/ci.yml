@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -32,6 +33,16 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run ${{ matrix.task }}
 
+  package:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: momo-framework/ui/.github/actions/release@44ea5c77c6b05ba8674d33c8816d8af7e0b849ff
+        with:
+          size: 45000
+          files: 70
+
   release:
     if: github.event_name == 'push'
     needs: [verify, storybook]
@@ -41,26 +52,12 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: momo-framework/ui/.github/actions/release@44ea5c77c6b05ba8674d33c8816d8af7e0b849ff
         with:
-          node-version: 24
-          cache: pnpm
-          registry-url: https://registry.npmjs.org
-      - run: pnpm install --frozen-lockfile
-      - run: npm install -g npm@latest
-      - id: version
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/release-state.mjs
-      - if: steps.version.outputs.published == 'false'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
-      - if: steps.version.outputs.released == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v${{ steps.version.outputs.version }}" --target "$GITHUB_SHA" --title "v${{ steps.version.outputs.version }}" --generate-notes
+          size: 45000
+          files: 70
+          publish: true
+          npm-token: ${{ secrets.NPM_TOKEN }}
 
   storybook:
     runs-on: ubuntu-latest
