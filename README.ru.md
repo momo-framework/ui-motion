@@ -33,7 +33,7 @@
 - `Motion` и `MotionGroup` (элементы, вошедшие вместе, появляются по очереди), `motionTransition()` и `pageTransition()` для `<Transition>` и `<RouterView>`.
 - `v-reveal` на ScrollTrigger со словами, строками или буквами из SplitText, `v-parallax`, `v-magnetic`. ScrollTrigger и SplitText загружаются, только когда их использует директива.
 - Плавный скролл на Lenis вынесен в отдельный вход `@momo-framework/motion/smooth` для приложений, которые ставят `lenis`. Он встаёт на паузу, пока страница заблокирована, выключен внутри диалогов, меню и поповеров и следует за сменой системной настройки движения.
-- Пресеты со сдвигом, затуханием, масштабом, поворотом, обрезкой и сменой размера браузер играет сам через Web Animations API, без GSAP. GSAP загружается на первом пресете или кривой, которым он нужен (`pop`, `bounce`, `elastic`, `drop`, `flip-x`, `flip-y`, `swing`, `tilt`, `skew`), этот первый показ идёт обычным затуханием. `preload: true` загружает его, когда браузер свободен. `useMotion()` отдаёт GSAP, ScrollTrigger и SplitText по запросу.
+- Пресеты со сдвигом, затуханием, масштабом, поворотом, обрезкой и сменой размера браузер играет сам через Web Animations API, без GSAP. Пресеты `pop`, `bounce`, `elastic`, `drop`, `flip-x`, `flip-y`, `swing`, `tilt`, `skew` и директивы работают на GSAP: приложение ставит его само и передаёт `engine: gsapEngine()`. Он загружается при первом использовании, этот первый показ идёт обычным затуханием. `preload: true` загружает его, когда браузер свободен. Без GSAP эти пресеты становятся затуханием.
 - Системное «уменьшить движение» превращает любой пресет в короткое затухание или в ничто с `reducedMotion: 'none'`.
 - Пакет ничего не знает о UI-ките. `@momo-framework/ui` зависит от него и анимирует свои оверлеи этими пресетами.
 
@@ -49,6 +49,14 @@ pnpm add @momo-framework/motion
 import { MomoMotion } from '@momo-framework/motion'
 
 app.use(MomoMotion, { speed: 1, reducedMotion: 'fade' })
+```
+
+Для пружинных и объёмных пресетов и директив `v-reveal`, `v-parallax`, `v-magnetic` приложение ставит `gsap`:
+
+```ts
+import { gsapEngine } from '@momo-framework/motion/gsap'
+
+app.use(MomoMotion, { engine: gsapEngine() })
 ```
 
 Для плавного скролла приложение ставит `lenis`:
@@ -100,7 +108,7 @@ defineMotionPreset('spin-in', {
 })
 ```
 
-`useGsap(setup, scope)` запускает GSAP в контексте компонента и откатывает его при размонтировании. В Nuxt плагин, переходы страниц и автоимпорты даёт `@momo-framework/nuxt` через `momoUI.motion`.
+`useGsap(setup, scope)` из `@momo-framework/motion/gsap` запускает GSAP в контексте компонента и откатывает его при размонтировании. В Nuxt плагин, переходы страниц и автоимпорты даёт `@momo-framework/nuxt` через `momoUI.motion`.
 
 ## Скилл для ИИ-агентов
 
@@ -128,7 +136,7 @@ pnpm run storybook
 
 ## Статус
 
-0.5, поддерживается. Публичный API: `MomoMotion` и `installMotion` с их опциями, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useMotionSettings`, `stopMotion`. Вход `@momo-framework/motion/smooth`: `smoothScroll`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+0.6, поддерживается. Публичный API: `MomoMotion` и `installMotion` с их опциями, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `setupMotion`, `useMotion`, `useMotionSettings`, `stopMotion`. Вход `@momo-framework/motion/gsap`: `gsapEngine`, `useGsap`, `loadGsap`, `loadScroll`, `loadSplit`. Вход `@momo-framework/motion/smooth`: `smoothScroll`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
 
 ## Storybook
 

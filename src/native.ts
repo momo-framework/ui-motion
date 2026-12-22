@@ -1,6 +1,6 @@
-import { isEaseToken, motionToken } from './engine.ts'
-import type { EaseToken } from './engine.ts'
 import type { Vars } from './presets.ts'
+import { isEaseToken, motionToken } from './tokens.ts'
+import type { EaseToken } from './tokens.ts'
 
 const SIZES = ['width', 'height'] as const
 const LENGTHS = new Set<string>([...SIZES, 'paddingBlock', 'paddingInline', 'marginBlock', 'marginInline'])

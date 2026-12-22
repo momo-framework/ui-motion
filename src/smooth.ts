@@ -2,7 +2,8 @@ import type Lenis from 'lenis'
 import type { LenisOptions, ScrollToOptions } from 'lenis'
 import { shallowRef } from 'vue'
 import type { ShallowRef } from 'vue'
-import { loadedScrollTrigger, systemReduced } from './engine.ts'
+import { loadedScrollTrigger } from './engine.ts'
+import { systemReduced } from './tokens.ts'
 
 export interface SmoothOptions extends Omit<LenisOptions, 'autoRaf'> {
   preventInside?: string

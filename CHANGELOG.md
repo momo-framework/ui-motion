@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
+### Added
+
+- `setupMotion(app, options)` gives an app the settings of motion without registering components and directives.
+
+### Changed
+
+- `gsap` is an optional peer dependency, so an app that uses plain presets installs no GSAP. The presets `pop`, `bounce`, `elastic`, `drop`, `flip-x`, `flip-y`, `swing`, `tilt`, `skew` and the directives need it: run `pnpm add gsap` and pass `engine: gsapEngine()` of `@momo-framework/motion/gsap` to `MomoMotion`. Without the engine they are a fade, and the console says so once.
+- `useGsap` moved to `@momo-framework/motion/gsap`.
+- `useMotion()` has no `gsap()`, `scroll()` and `split()`. Call `loadGsap()`, `loadScroll()` and `loadSplit()` of `@momo-framework/motion/gsap`.
+- `Vars` is `Record<string, unknown>` and no longer comes from the types of GSAP.
+
 ## [0.5.0] - 2026-12-22
 
 ### Added

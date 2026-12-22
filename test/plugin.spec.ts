@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, ref } from 'vue'
-import { MomoMotion, Motion, motionSettings, useGsap, useMotion, useMotionSettings } from '../src/index.ts'
+import { MomoMotion, Motion, motionSettings, useMotion, useMotionSettings } from '../src/index.ts'
+import { loadGsap, loadScroll, loadSplit, useGsap } from '../src/gsap.ts'
 import { smoothScroll, startSmoothScroll, stopSmoothScroll, useSmoothScroll } from '../src/smooth.ts'
 
 const app = () => createApp({ render: () => null })
@@ -91,15 +92,15 @@ describe('composables', () => {
     plain.unmount()
   })
 
-  it('gives the engine, its plugins on demand and the presets in one place', async () => {
+  it('gives the presets, and GSAP with its plugins on demand', async () => {
     const motion = useMotion()
     expect(motion.presets).toContain('fade')
-    expect(typeof (await motion.gsap()).to).toBe('function')
-    const { gsap, ScrollTrigger } = await motion.scroll()
-    const SplitText = await motion.split()
+    expect(typeof (await loadGsap()).to).toBe('function')
+    const { gsap, ScrollTrigger } = await loadScroll()
+    const SplitText = await loadSplit()
     expect(typeof ScrollTrigger.create).toBe('function')
     expect(typeof SplitText.create).toBe('function')
-    expect(await motion.scroll()).toStrictEqual({ gsap, ScrollTrigger })
+    expect(await loadScroll()).toStrictEqual({ gsap, ScrollTrigger })
     expect(motion.reduced()).toBe(false)
     const element = document.body.appendChild(document.createElement('p'))
     await motion.leave(element, 'fade')

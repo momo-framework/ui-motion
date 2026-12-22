@@ -1,9 +1,10 @@
 import type { Directive, DirectiveBinding } from 'vue'
 import { enter, leave, contextOf, rememberInline, resolvePreset, restoreInline, stopMotion, varsOf } from './animate.ts'
 import type { PresetInput } from './animate.ts'
-import { loadGsap, loadScroll, loadSplit, loadedGsap, reduced } from './engine.ts'
+import { loadGsap, loadScroll, loadSplit, loadedGsap } from './engine.ts'
 import type { gsap, ScrollPlugins, SplitText } from './engine.ts'
 import { motionSettingsOf } from './settings.ts'
+import { reduced } from './tokens.ts'
 
 export interface RevealOptions {
   preset?: PresetInput

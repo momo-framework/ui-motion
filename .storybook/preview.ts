@@ -5,6 +5,7 @@ import { setup } from '@storybook/vue3-vite'
 import '@fontsource/roboto/400.css'
 import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
+import { gsapEngine } from '../src/gsap.ts'
 import { MomoMotion } from '../src/index.ts'
 import '../stories/stories.css'
 import './docs.css'
@@ -13,7 +14,7 @@ import { storedLanguage } from './language.ts'
 import { MomoDocsContainer, MomoDocsPage } from './docs.ts'
 
 setup((app) => {
-  app.use(MomoMotion, { speed: import.meta.env.MODE === 'test' ? 1000 : 1 })
+  app.use(MomoMotion, { engine: gsapEngine(), speed: import.meta.env.MODE === 'test' ? 1000 : 1 })
 })
 
 function applyTokens(name: string) {

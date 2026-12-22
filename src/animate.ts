@@ -1,4 +1,4 @@
-import { durationOf, easeOf, loadedGsap, reduced, warmGsap } from './engine.ts'
+import { easeOf, loadedGsap, warmGsap } from './engine.ts'
 import type { gsap } from './engine.ts'
 import { canAnimate, cssEase, frameOf, isNative, playNative } from './native.ts'
 import type { NativeRun, Playing } from './native.ts'
@@ -6,6 +6,7 @@ import { motionPreset } from './presets.ts'
 import type { MotionPreset, PresetContext, Vars, VarsOf } from './presets.ts'
 import { settings as shared } from './settings.ts'
 import type { MotionSettings } from './settings.ts'
+import { durationOf, reduced } from './tokens.ts'
 
 export type PresetInput = string | MotionPreset
 

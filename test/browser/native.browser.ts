@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
-import { durationOf, easeOf, loadedGsap, loadGsap } from '../../src/engine.ts'
+import { easeOf, loadedGsap, loadGsap, useEngine } from '../../src/engine.ts'
+import { gsapEngine } from '../../src/gsap.ts'
 import { MomoMotion, Motion, motionEnter, motionLeave, motionPresetNames, stopMotion } from '../../src/index.ts'
 import { cssEase, frameOf, isNative } from '../../src/native.ts'
+import { durationOf } from '../../src/tokens.ts'
+
+useEngine(gsapEngine())
 
 const box = (style = 'width: 200px; height: 80px') => {
   const element = document.createElement('div')
@@ -11,7 +15,7 @@ const box = (style = 'width: 200px; height: 80px') => {
   return element
 }
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
-const requested = () => performance.getEntriesByType('resource').filter(({ name }) => /gsap|lenis/.test(name)).map(({ name }) => name)
+const requested = () => performance.getEntriesByType('resource').filter(({ name }) => !name.includes('/src/') && /gsap|lenis/.test(name)).map(({ name }) => name)
 
 afterEach(() => {
   document.body.replaceChildren()

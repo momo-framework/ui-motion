@@ -33,7 +33,7 @@
 - `Motion` and `MotionGroup` (items that enter together go one after another), `motionTransition()` and `pageTransition()` for `<Transition>` and `<RouterView>`.
 - `v-reveal` on ScrollTrigger with words, lines or letters from SplitText, `v-parallax`, `v-magnetic`. ScrollTrigger and SplitText load only when a directive uses them.
 - Smooth scroll on Lenis is a separate entry, `@momo-framework/motion/smooth`, for an app that installs `lenis`. It is paused while the page is locked, off inside dialogs, menus and popovers, and follows a change of reduced motion.
-- Presets that fade, move, scale, turn, clip or resize are played by the browser through the Web Animations API, without GSAP. GSAP loads on the first preset or ease that needs it (`pop`, `bounce`, `elastic`, `drop`, `flip-x`, `flip-y`, `swing`, `tilt`, `skew`), that first play is a plain fade. `preload: true` loads it while the browser is idle. `useMotion()` gives GSAP, ScrollTrigger and SplitText on demand.
+- Presets that fade, move, scale, turn, clip or resize are played by the browser through the Web Animations API, without GSAP. The presets `pop`, `bounce`, `elastic`, `drop`, `flip-x`, `flip-y`, `swing`, `tilt`, `skew` and the directives play on GSAP, which the app installs and passes as `engine: gsapEngine()`. It loads on first use, and that first play is a plain fade. `preload: true` loads it while the browser is idle. Without GSAP these presets are a fade.
 - Reduced motion of the system turns every preset into a short fade, or into nothing with `reducedMotion: 'none'`.
 - The package knows nothing about a UI kit. `@momo-framework/ui` depends on it and animates its overlays with these presets.
 
@@ -49,6 +49,14 @@ pnpm add @momo-framework/motion
 import { MomoMotion } from '@momo-framework/motion'
 
 app.use(MomoMotion, { speed: 1, reducedMotion: 'fade' })
+```
+
+Spring and 3D presets and the directives `v-reveal`, `v-parallax`, `v-magnetic` need `gsap` in the app:
+
+```ts
+import { gsapEngine } from '@momo-framework/motion/gsap'
+
+app.use(MomoMotion, { engine: gsapEngine() })
 ```
 
 Smooth scroll needs `lenis` in the app:
@@ -100,7 +108,7 @@ defineMotionPreset('spin-in', {
 })
 ```
 
-`useGsap(setup, scope)` runs GSAP inside a context of the component and reverts it on unmount. In Nuxt the plugin, page transitions and auto-imports come from `@momo-framework/nuxt` with `momoUI.motion`.
+`useGsap(setup, scope)` of `@momo-framework/motion/gsap` runs GSAP inside a context of the component and reverts it on unmount. In Nuxt the plugin, page transitions and auto-imports come from `@momo-framework/nuxt` with `momoUI.motion`.
 
 ## Skill for AI agents
 
@@ -128,7 +136,7 @@ pnpm run storybook
 
 ## Status
 
-0.5, maintained. Public API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `useGsap`, `useMotion`, `useMotionSettings`, `stopMotion`. Entry `@momo-framework/motion/smooth`: `smoothScroll`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
+0.6, maintained. Public API: `MomoMotion` and `installMotion` with their options, `Motion`, `MotionGroup`, `motionTransition`, `pageTransition`, `motionEnter`, `motionLeave`, `defineMotionPreset`, `motionPreset`, `motionPresetNames`, `motionSettings`, `v-reveal`, `v-parallax`, `v-magnetic`, `setupMotion`, `useMotion`, `useMotionSettings`, `stopMotion`. Entry `@momo-framework/motion/gsap`: `gsapEngine`, `useGsap`, `loadGsap`, `loadScroll`, `loadSplit`. Entry `@momo-framework/motion/smooth`: `smoothScroll`, `useSmoothScroll`, `startSmoothScroll`, `stopSmoothScroll`.
 
 ## Storybook
 
